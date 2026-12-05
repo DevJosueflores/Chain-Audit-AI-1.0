@@ -19,17 +19,16 @@ Não precisa de servidor nem de instalação.
 
 ## 🧪 O que a auditoria verifica
 
-16 regras reais de segurança EVM, com score de 0 a 100, achados por severidade, linha exata, trecho do código e como corrigir:
+14 regras reais de segurança EVM, com score de 0 a 100, achados por severidade, linha exata, trecho do código e como corrigir:
 
 - Reentrância
 - `tx.origin`, `delegatecall` e `selfdestruct`
 - Controle de acesso em funções sensíveis
 - Oráculo manipulável e aleatoriedade por `block.timestamp`
 - Mint sem limite e proxy sem proteção
-- Manipulação de oráculo de preço
 - E outras
 
-Você pode colar seu próprio contrato Solidity, enviar um arquivo `.sol` ou usar um dos 3 exemplos prontos. Escolha a rede alvo no editor — Ethereum, BSC, Polygon, Avalanche ou Arbitrum — e ela entra no relatório. Solana usa Rust/Anchor, não Solidity, e fica fora do escopo. O relatório pode ser copiado, baixado em texto ou gerado em PDF completo, com recomendações e boas práticas.
+Você pode colar seu próprio contrato Solidity, enviar um arquivo `.sol` ou usar um dos 3 exemplos prontos. O relatório pode ser copiado ou baixado.
 
 ## 📁 Estrutura
 

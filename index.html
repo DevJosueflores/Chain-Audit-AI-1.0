@@ -16,9 +16,9 @@
   <div class="statusbar">
     <div class="status-left"><span class="dot"></span> Motor de auditoria ativo <span>· Chain Audit AI v1.0</span></div>
     <div class="status-right">
-      <span class="pill">Rede alvo <strong id="networkPillVal">Ethereum</strong></span>
+      <span class="pill">Rede alvo <strong>Ethereum / EVM</strong></span>
       <span class="pill">Linguagem <strong>Solidity</strong></span>
-      <span class="pill">Verificações <strong>16 regras</strong></span>
+      <span class="pill">Verificações <strong>14 regras</strong></span>
     </div>
   </div>
 
@@ -30,7 +30,7 @@
     <div class="hero-card">
       <h3>Por que auditar</h3>
       <div class="hero-stats">
-        <div class="hstat"><b>16</b><span>regras de segurança verificadas</span></div>
+        <div class="hstat"><b>14</b><span>regras de segurança verificadas</span></div>
         <div class="hstat"><b>5</b><span>níveis de severidade</span></div>
         <div class="hstat"><b>100</b><span>pontuação máxima de segurança</span></div>
       </div>
@@ -45,13 +45,6 @@
       </div>
       <div style="padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <input class="filename" id="filename" value="Vault.sol" aria-label="Nome do arquivo" />
-        <select id="networkSelect" class="btn" aria-label="Rede alvo da auditoria">
-          <option value="Ethereum" selected>Ethereum</option>
-          <option value="BSC (BNB Chain)">BSC (BNB Chain)</option>
-          <option value="Polygon">Polygon</option>
-          <option value="Avalanche">Avalanche</option>
-          <option value="Arbitrum">Arbitrum</option>
-        </select>
         <select id="sampleSelect" class="btn" aria-label="Exemplos de contrato">
           <option value="">Exemplos…</option>
           <option value="vulnerable">Vault vulnerável — para teste</option>
@@ -62,7 +55,6 @@
         <input class="hidden-file" type="file" id="fileInput" accept=".sol,.txt" />
         <button class="btn btn-sm btn-ghost" id="clearBtn" type="button">Limpar</button>
       </div>
-      <p style="margin:0;padding:10px 16px;border-bottom:1px solid var(--line);font-size:12.5px;line-height:1.55;color:var(--muted);background:var(--surface3)">A rede selecionada entra no relatório (texto e PDF). Todas as redes acima são EVM e usam Solidity. <strong style="color:var(--ink)">Solana não entra nesta lista:</strong> ela usa outra linguagem (Rust/Anchor), não Solidity — contratos Solana não são analisados por este motor.</p>
       <div class="editor-wrap">
         <div class="linenos" id="linenos" aria-hidden="true"><div>1</div></div>
         <textarea id="code" spellcheck="false" aria-label="Código Solidity"></textarea>
@@ -73,7 +65,6 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn" id="copyBtn" type="button">Copiar relatório</button>
           <button class="btn" id="downloadBtn" type="button">Baixar relatório</button>
-          <button class="btn" id="pdfBtn" type="button">Relatório PDF</button>
           <button class="btn btn-primary" id="analyzeBtn" type="button">▶ Analisar contrato</button>
         </div>
       </div>
@@ -104,15 +95,10 @@
       </div>
       <div class="kv">
         <div><b id="kvFindings">0</b><span>achados no total</span></div>
-        <div><b id="kvChecks">0 / 16</b><span>verificações aprovadas</span></div>
+        <div><b id="kvChecks">0 / 14</b><span>verificações aprovadas</span></div>
       </div>
     </aside>
   </main>
-
-  <div class="notice" role="note">
-    <p><strong>Análise 100% no navegador.</strong> O código é verificado aqui, nesta página — nada é enviado para servidor nenhum.</p>
-    <p>Esta é uma análise estática automatizada de padrões conhecidos. Passar nas 16 verificações reduz riscos, mas <strong>não substitui uma auditoria manual</strong> antes de mover valor real em mainnet.</p>
-  </div>
 
   <!-- FINDINGS -->
   <div class="section-head">
@@ -137,23 +123,12 @@
   <div class="section-head"><div><h2>Verificações realizadas</h2><p>Cada regra abaixo é executada em toda análise.</p></div></div>
   <section class="checks" id="checksGrid"></section>
 
-  <!-- FEATURES -->
-  <div class="section-head"><div><h2>Recursos da plataforma</h2><p>O que o Chain Audit AI faz por você, direto no navegador.</p></div></div>
-  <section class="how">
-    <article class="step"><n>INSTANTÂNEO</n><h3>Análise instantânea</h3><p>O motor lê o contrato e devolve o resultado em segundos, apontando as vulnerabilidades críticas primeiro — sem fila, sem cadastro e sem enviar o código para fora.</p></article>
-    <article class="step"><n>DETECÇÃO</n><h3>Detecção de vulnerabilidades</h3><p>Reentrância, overflow, controle de acesso, oráculo de preço manipulável, mint sem limite de supply, <em>delegatecall</em> inseguro e mais — 16 verificações com linha exata e correção sugerida.</p></article>
-    <article class="step"><n>MULTI-CHAIN</n><h3>Multi-chain EVM</h3><p>Selecione a rede alvo no editor: Ethereum, BSC, Polygon, Avalanche e Arbitrum. A rede escolhida entra no relatório. Solana usa Rust/Anchor, não Solidity, e fica fora do escopo.</p></article>
-    <article class="step"><n>TEMPO REAL</n><h3>Resultados em tempo real</h3><p>Assim que a análise termina, score, contadores por severidade e achados são atualizados na tela, com filtro por nível para revisar o que importa primeiro.</p></article>
-    <article class="step"><n>SCORE</n><h3>Score de segurança</h3><p>Nota de 0 a 100 calculada a partir dos achados: cada item crítico, alto, médio, baixo ou informativo pesa na pontuação final do contrato.</p></article>
-    <article class="step"><n>RELATÓRIOS</n><h3>Relatórios completos</h3><p>Relatório em texto para copiar ou baixar, e relatório completo em PDF gerado na hora, com achados, recomendações de correção e boas práticas.</p></article>
-  </section>
-
   <!-- HOW -->
   <div class="section-head"><div><h2>Como funciona</h2><p>Três passos, sem instalar nada — tudo roda aqui no navegador.</p></div></div>
   <section class="how">
     <article class="step"><n>PASSO 01</n><h3>Cole ou envie o contrato</h3><p>Cole o código Solidity, envie um arquivo .sol ou carregue um dos exemplos prontos para testar o motor.</p></article>
-    <article class="step"><n>PASSO 02</n><h3>Rode a análise</h3><p>O motor verifica 16 regras conhecidas de segurança EVM — de reentrância a uso inseguro de <em>delegatecall</em> — e cruza cada achado com a linha do código.</p></article>
-    <article class="step"><n>PASSO 03</n><h3>Corrija e exporte</h3><p>Leia a recomendação de cada achado, corrija o contrato e exporte o relatório em texto ou em PDF completo para guardar ou compartilhar com a equipe.</p></article>
+    <article class="step"><n>PASSO 02</n><h3>Rode a análise</h3><p>O motor verifica 14 regras conhecidas de segurança EVM — de reentrância a uso inseguro de <em>delegatecall</em> — e cruza cada achado com a linha do código.</p></article>
+    <article class="step"><n>PASSO 03</n><h3>Corrija e exporte</h3><p>Leia a recomendação de cada achado, corrija o contrato e baixe o relatório completo para guardar ou compartilhar com a equipe.</p></article>
   </section>
 
   <footer>

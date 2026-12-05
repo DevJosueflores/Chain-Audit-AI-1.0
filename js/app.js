@@ -29,9 +29,7 @@ var CHECKS_DEF = [
   {id:"dos-loop", name:"Loop sobre array dinâmico", desc:"Risco de negação de serviço por gas"},
   {id:"zero-address", name:"Endereço zero não validado", desc:"Funções que recebem address sem checagem"},
   {id:"transfer-2300", name:"transfer() / send() legados", desc:"Limite de 2300 gas pode quebrar carteiras"},
-  {id:"visibility", name:"Função sem visibilidade", desc:"Função sem public / private / internal explícito"},
-  {id:"oracle-manipulation", name:"Oráculo de preço manipulável", desc:"Preço spot de AMM ou leitura sem checagem de atualização"},
-  {id:"unlimited-mint", name:"Mint sem limite de supply", desc:"Emissão sem teto máximo (supply cap) definido"}
+  {id:"visibility", name:"Função sem visibilidade", desc:"Função sem public / private / internal explícito"}
 ];
 
 var lastReport = null;
@@ -121,20 +119,6 @@ function runRules(code){
   });
   add("info","visibility","Função sem visibilidade explícita","Funções sem public/private/internal dependem do padrão antigo do compilador e geram erro nas versões atuais.","Declare a visibilidade explicitamente em todas as funções.", visHits);
 
-  // Oracle price manipulation: AMM spot price (getReserves / slot0) or Chainlink read without staleness check
-  var oracleHits = findLines(code,/getReserves|slot0|IUniswapV2Pair|IUniswapV3Pool/g);
-  if(has(code,/latestAnswer|latestRoundData/) && !has(code,/updatedAt/)){
-    oracleHits = oracleHits.concat(findLines(code,/latestAnswer|latestRoundData/g));
-  }
-  add("high","oracle-manipulation","Preço de oráculo manipulável","Usar o preço spot de uma AMM (getReserves/slot0) ou ler um feed sem checar quando ele foi atualizado permite manipulação com flash loan: o atacante move o preço por um bloco, lucra no seu contrato e devolve tudo na mesma transação.","Não use preço spot de AMM para decisões de valor. Use um oráculo como Chainlink, valide o updatedAt (staleness) de cada leitura e, em AMMs, prefira TWAP em vez do preço instantâneo.", oracleHits);
-
-  // Unlimited mint: mint function present and no supply cap anywhere
-  var mintHits=[];
-  ls.forEach(function(l,i){ if(/function\s+mint\b/.test(l)) mintHits.push({line:i+1,text:l.trim()}); });
-  if(mintHits.length && !has(code,/maxSupply|MAX_SUPPLY|supplyCap|SUPPLY_CAP|_cap\b|cap\s*\(/)){
-    add("high","unlimited-mint","Mint sem limite máximo de supply","O contrato emite tokens sem nenhum teto definido. Se a função de mint for comprometida ou mal configurada, a emissão infinita destrói o valor do token e a confiança no projeto.","Defina um MAX_SUPPLY constante no contrato e exija require(totalSupply + amount <= MAX_SUPPLY) no início de toda função de mint.", mintHits);
-  }
-
   var order={critical:0,high:1,medium:2,low:3,info:4};
   findings.sort(function(a,b){ return order[a.severity]-order[b.severity] || a.hits[0].line-b.hits[0].line; });
   return findings;
@@ -176,7 +160,7 @@ function renderFindings(){
   if(!lastReport){ return; }
   var list = lastReport.findings.filter(function(f){ return currentFilter==="all" || f.severity===currentFilter; });
   if(lastReport.findings.length===0){
-    box.innerHTML='<div class="empty"><h3>Nenhuma vulnerabilidade encontrada</h3><p>O contrato passou nas 16 verificações. Isso não substitui uma auditoria manual completa antes de movimentar valores reais, mas é um ótimo sinal.</p></div>';
+    box.innerHTML='<div class="empty"><h3>Nenhuma vulnerabilidade encontrada</h3><p>O contrato passou nas 14 verificações. Isso não substitui uma auditoria manual completa antes de movimentar valores reais, mas é um ótimo sinal.</p></div>';
     return;
   }
   if(list.length===0){ box.innerHTML='<div class="empty"><h3>Nada neste nível</h3><p>Não há achados com a severidade selecionada. Troque o filtro para ver os demais.</p></div>'; return; }
@@ -210,31 +194,17 @@ function renderScore(){
   $("findingsSub").textContent = "Análise de "+$("filename").value+" concluída · "+total+" achado(s) · Score "+score+"/100";
 }
 
-function currentNetwork(){ var s=$("networkSelect"); return s ? s.value : "Ethereum"; }
-
-var RECOMMENDATIONS=[
-  "Corrija primeiro todos os achados críticos e altos e rode a análise de novo antes de qualquer deploy.",
-  "Siga o padrão checks-effects-interactions e use ReentrancyGuard em funções que movem valor.",
-  "Restrinja funções sensíveis (mint, upgrade, execute, pause) com onlyOwner ou controle por papéis.",
-  "Fixe a versão do compilador no pragma e compile sempre com a mesma versão testada.",
-  "Use oráculos confiáveis (ex.: Chainlink) com checagem de atualização; nunca preço spot de AMM.",
-  "Defina um teto máximo de supply (MAX_SUPPLY) para qualquer token com função de mint.",
-  "Teste em testnet com a suíte completa de testes antes da mainnet.",
-  "Antes de mover valor real, contrate uma auditoria manual independente: esta análise é estática e automatizada."
-];
-
 function buildReportText(){
   if(!lastReport) return "";
   var sevName={critical:"CRÍTICO",high:"ALTO",medium:"MÉDIO",low:"BAIXO",info:"INFO"};
   var out=[];
   out.push("CHAIN AUDIT AI v1.0 — RELATÓRIO DE AUDITORIA");
   out.push("Contrato: "+$("filename").value);
-  out.push("Rede alvo: "+currentNetwork()+" (EVM / Solidity)");
   out.push("Data: "+new Date().toLocaleString("pt-BR"));
   out.push("Score de segurança: "+lastReport.score+"/100");
   out.push("Total de achados: "+lastReport.findings.length);
   out.push("----------------------------------------");
-  if(!lastReport.findings.length) out.push("Nenhuma vulnerabilidade encontrada nas 16 verificações.");
+  if(!lastReport.findings.length) out.push("Nenhuma vulnerabilidade encontrada nas 14 verificações.");
   lastReport.findings.forEach(function(f,i){
     out.push("");
     out.push((i+1)+". ["+sevName[f.severity]+"] "+f.title);
@@ -242,93 +212,7 @@ function buildReportText(){
     out.push("   Detalhe: "+f.desc);
     out.push("   Correção: "+f.fix);
   });
-  out.push("");
-  out.push("----------------------------------------");
-  out.push("RECOMENDAÇÕES E BOAS PRÁTICAS");
-  RECOMMENDATIONS.forEach(function(r){ out.push("- "+r); });
-  out.push("");
-  out.push("AVISO: análise estática feita 100% no navegador, sem envio de código para servidor. Passar nas verificações não substitui uma auditoria manual antes de mover valor real.");
   return out.join("\n");
-}
-
-function pdfSanitize(s){
-  return String(s).replace(/[\u201C\u201D]/g,'"').replace(/[\u2018\u2019]/g,"'").replace(/[\u2014\u2013]/g,"-").replace(/\u2022/g,"-").replace(/\u00B7/g,"-").replace(/[^\x00-\xFF]/g,"");
-}
-function pdfEscape(s){ return s.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)"); }
-function pdfWrap(text,width){
-  var words=String(text).split(/\s+/), lines=[], cur="";
-  words.forEach(function(w){
-    if(!w) return;
-    if((cur+" "+w).trim().length>width){ if(cur) lines.push(cur); cur=w; }
-    else cur=(cur?cur+" ":"")+w;
-  });
-  if(cur) lines.push(cur);
-  return lines.length?lines:[""];
-}
-function buildPdfBlob(){
-  var sevName={critical:"CRITICO",high:"ALTO",medium:"MEDIO",low:"BAIXO",info:"INFO"};
-  var raw=[];
-  function line(t,s,b,g){ raw.push({t:pdfSanitize(t||""),s:s||10,b:!!b,g:g||0}); }
-  function para(t,s,b){ pdfWrap(t, s>=13?70:95).forEach(function(l){ line(l,s,b); }); }
-  function blank(h){ raw.push({t:"",s:10,g:h||6}); }
-  line("CHAIN AUDIT AI v1.0 - RELATORIO COMPLETO DE AUDITORIA",14,true);
-  blank(4);
-  line("Contrato: "+$("filename").value,11,true);
-  line("Rede alvo: "+currentNetwork()+" (EVM / Solidity)",11);
-  line("Data: "+new Date().toLocaleString("pt-BR"),11);
-  line("Score de seguranca: "+lastReport.score+"/100",11,true);
-  line("Total de achados: "+lastReport.findings.length,11);
-  blank(6);
-  line("RESUMO POR SEVERIDADE",12,true);
-  var counts={critical:0,high:0,medium:0,low:0,info:0};
-  lastReport.findings.forEach(function(f){ counts[f.severity]++; });
-  Object.keys(counts).forEach(function(k){ line(sevName[k]+": "+counts[k],10); });
-  blank(6);
-  line("ACHADOS DETALHADOS",12,true);
-  if(!lastReport.findings.length) para("Nenhuma vulnerabilidade encontrada nas 16 verificacoes.",10);
-  lastReport.findings.forEach(function(f,i){
-    blank(4);
-    para((i+1)+". ["+sevName[f.severity]+"] "+f.title,11,true);
-    para("Linha "+f.hits[0].line+": "+f.hits[0].text,9);
-    para("Detalhe: "+f.desc,10);
-    para("Correcao recomendada: "+f.fix,10);
-  });
-  blank(8);
-  line("RECOMENDACOES E BOAS PRATICAS",12,true);
-  RECOMMENDATIONS.forEach(function(r){ para("- "+r,10); });
-  blank(8);
-  line("AVISO IMPORTANTE",12,true);
-  para("Esta analise e estatica e roda 100% no navegador: nenhum codigo e enviado para servidor. Passar nas verificacoes nao substitui uma auditoria manual completa antes de movimentar valores reais em mainnet.",10);
-  var perPage=44, pages=[];
-  for(var p=0;p<raw.length;p+=perPage) pages.push(raw.slice(p,p+perPage));
-  if(!pages.length) pages=[[]];
-  var pageIds=[], contentIds=[], nextId=5, i;
-  for(i=0;i<pages.length;i++){ pageIds.push(nextId++); contentIds.push(nextId++); }
-  var objects=[];
-  objects[1]="<< /Type /Catalog /Pages 2 0 R >>";
-  objects[2]="<< /Type /Pages /Kids ["+pageIds.map(function(id){return id+" 0 R";}).join(" ")+"] /Count "+pages.length+" >>";
-  objects[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
-  objects[4]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
-  pages.forEach(function(pageLines,idx){
-    var y=800, stream="";
-    pageLines.forEach(function(l){
-      y-=l.g;
-      if(l.t) stream+="BT /"+(l.b?"F2":"F1")+" "+l.s+" Tf 1 0 0 1 50 "+y.toFixed(1)+" Tm ("+pdfEscape(l.t)+") Tj ET\n";
-      y-=l.s*1.45;
-    });
-    stream+="BT /F1 8 Tf 1 0 0 1 50 28 Tm ("+pdfEscape("Chain Audit AI - pagina "+(idx+1)+" de "+pages.length)+") Tj ET\n";
-    objects[pageIds[idx]]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+contentIds[idx]+" 0 R >>";
-    objects[contentIds[idx]]="<< /Length "+stream.length+" >>\nstream\n"+stream+"endstream";
-  });
-  var pdf="%PDF-1.4\n", offsets=[0];
-  for(i=1;i<objects.length;i++){ offsets[i]=pdf.length; pdf+=i+" 0 obj\n"+objects[i]+"\nendobj\n"; }
-  var xrefPos=pdf.length;
-  pdf+="xref\n0 "+objects.length+"\n0000000000 65535 f \n";
-  for(i=1;i<objects.length;i++){ pdf+=("0000000000"+offsets[i]).slice(-10)+" 00000 n \n"; }
-  pdf+="trailer\n<< /Size "+objects.length+" /Root 1 0 R >>\nstartxref\n"+xrefPos+"\n%%EOF";
-  var bytes=new Uint8Array(pdf.length);
-  for(i=0;i<pdf.length;i++) bytes[i]=pdf.charCodeAt(i)&0xFF;
-  return new Blob([bytes],{type:"application/pdf"});
 }
 
 var steps=["Lendo o contrato e a versão do compilador…","Verificando reentrância e chamadas externas…","Checando controle de acesso e funções sensíveis…","Analisando timestamp, aleatoriedade e loops…","Gerando pontuação e relatório…"];
@@ -392,18 +276,6 @@ $("downloadBtn").addEventListener("click", function(){
   var a=document.createElement("a"); a.href=URL.createObjectURL(blob);
   a.download="auditoria-"+$("filename").value.replace(/\.sol$/i,"")+".txt"; a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
-});
-$("networkSelect").addEventListener("change", function(){
-  $("networkPillVal").textContent=this.value;
-  showToast("Rede alvo: "+this.value+" — será aplicada ao relatório.");
-});
-$("pdfBtn").addEventListener("click", function(){
-  if(!lastReport){ showToast("Rode a análise primeiro para gerar o relatório."); return; }
-  var blob=buildPdfBlob();
-  var a=document.createElement("a"); a.href=URL.createObjectURL(blob);
-  a.download="auditoria-"+$("filename").value.replace(/\.sol$/i,"")+"-"+currentNetwork().replace(/[^a-z0-9]+/gi,"-")+".pdf"; a.click();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
-  showToast("Relatório PDF gerado para "+currentNetwork()+".");
 });
 $("copyBtn").addEventListener("click", function(){
   if(!lastReport){ showToast("Rode a análise primeiro para gerar o relatório."); return; }
