@@ -12,6 +12,10 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<header class="mobile-header">
+  <svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 3 7 9v13c0 10.5 7.2 18.6 17 23 9.8-4.4 17-12.5 17-23V9L24 3Z" fill="#1A0D0D" stroke="#E53935" stroke-width="2.6"/><path d="m16.5 24.5 5.4 5.4L32 19.5" stroke="#E53935" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div><b>Chain Audit AI</b><span>Smart contract security</span></div>
+</header>
 <div class="layout">
 
   <!-- ===== SIDEBAR ===== -->
@@ -46,9 +50,8 @@
           <p class="sub">Here's your contract audit overview.</p>
         </div>
         <div class="top-actions">
-          <button class="icon-btn" type="button" id="bellBtn" aria-label="Notificações, 3 novas">
+          <button class="icon-btn" type="button" id="bellBtn" aria-label="Notificações">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-            <span class="n-badge">3</span>
           </button>
           <button class="icon-btn" type="button" aria-label="Tema escuro ativo">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -57,88 +60,77 @@
         </div>
       </div>
 
-      <!-- Stat cards -->
+      <!-- Stat cards: real session data only, starts at zero -->
       <div class="stats">
         <article class="stat">
           <div class="stat-top">
             <div style="display:flex;gap:13px;align-items:center">
               <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg></div>
-              <div><b>124</b><label>Total Contracts</label></div>
+              <div><b id="dashTotal">0</b><label>Total Contracts</label></div>
             </div>
-            <span class="delta up">↑ +12%</span>
           </div>
-          <svg class="spark" viewBox="0 0 220 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 L28 24 L56 28 L84 16 L112 22 L140 12 L168 18 L196 8 L220 12" fill="none" stroke="#E53935" stroke-width="2"/><path d="M0 30 L28 24 L56 28 L84 16 L112 22 L140 12 L168 18 L196 8 L220 12 L220 38 L0 38 Z" fill="rgba(229,57,53,.12)"/></svg>
         </article>
         <article class="stat">
           <div class="stat-top">
             <div style="display:flex;gap:13px;align-items:center">
               <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 11.5 2.2 2.2L15.5 9"/></svg></div>
-              <div><b>98%</b><label>Compliance Rate</label></div>
+              <div><b id="dashAudits">0</b><label>Audits Completed</label></div>
             </div>
-            <span class="delta up">↑ +2%</span>
           </div>
-          <svg class="spark" viewBox="0 0 220 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 28 L28 26 L56 20 L84 24 L112 14 L140 18 L168 10 L196 13 L220 6" fill="none" stroke="#D4D4D8" stroke-width="2"/><path d="M0 28 L28 26 L56 20 L84 24 L112 14 L140 18 L168 10 L196 13 L220 6 L220 38 L0 38 Z" fill="rgba(255,255,255,.05)"/></svg>
         </article>
         <article class="stat">
           <div class="stat-top">
             <div style="display:flex;gap:13px;align-items:center">
               <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></div>
-              <div><b>7</b><label>Risks Identified</label></div>
+              <div><b id="dashRisks">0</b><label>Risks Identified</label></div>
             </div>
-            <span class="delta down">↑ −30%</span>
           </div>
-          <svg class="spark" viewBox="0 0 220 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 32 L28 26 L56 30 L84 20 L112 25 L140 15 L168 20 L196 10 L220 14" fill="none" stroke="#E53935" stroke-width="2"/><path d="M0 32 L28 26 L56 30 L84 20 L112 25 L140 15 L168 20 L196 10 L220 14 L220 38 L0 38 Z" fill="rgba(229,57,53,.12)"/></svg>
         </article>
         <article class="stat">
           <div class="stat-top">
             <div style="display:flex;gap:13px;align-items:center">
               <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
-              <div><b>5</b><label>Expiring Soon</label></div>
+              <div><b id="dashScore">—</b><label>Last Audit Score</label></div>
             </div>
           </div>
-          <svg class="spark" viewBox="0 0 220 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 L28 28 L56 22 L84 26 L112 18 L140 22 L168 12 L196 16 L220 9" fill="none" stroke="#D4D4D8" stroke-width="2"/><path d="M0 30 L28 28 L56 22 L84 26 L112 18 L140 22 L168 12 L196 16 L220 9 L220 38 L0 38 Z" fill="rgba(255,255,255,.05)"/></svg>
         </article>
       </div>
 
+      <!-- Empty state: shown until the first real audit runs -->
+      <article class="empty-hero" id="emptyHero">
+        <div class="eh-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 11.5 2.2 2.2L15.5 9"/></svg></div>
+        <h2>Ainda não há auditorias</h2>
+        <p>Você ainda não auditou nenhum contrato. Cole um contrato Solidity, envie um arquivo .sol ou use um dos exemplos no editor para fazer a primeira auditoria de verdade. Score, riscos e histórico só aparecem aqui depois disso.</p>
+        <button class="btn-red" type="button" data-goto="audits">Run New Audit →</button>
+      </article>
+
       <!-- Overview + Alerts -->
       <div class="panels">
-        <article class="panel">
+        <article class="panel" id="overviewPanel">
           <div class="panel-head">
             <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></svg>Audit Overview</h2>
             <button class="link-btn" type="button" data-goto="audits">View Details →</button>
           </div>
-          <div class="overview-body">
+          <div class="empty-mini" id="overviewEmpty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></svg>
+            <b>Sem dados ainda</b>
+            <p>Nenhuma auditoria concluída nesta sessão. O resumo aparece aqui depois da primeira análise.</p>
+          </div>
+          <div class="overview-live" id="overviewLive" hidden>
             <div class="donut-wrap">
               <div class="donut">
                 <svg width="148" height="148" viewBox="0 0 148 148">
                   <circle cx="74" cy="74" r="62" fill="none" stroke="#26262B" stroke-width="15"/>
-                  <circle cx="74" cy="74" r="62" fill="none" stroke="#E53935" stroke-width="15" stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="7.8"/>
+                  <circle id="dashDonutFg" cx="74" cy="74" r="62" fill="none" stroke="#E53935" stroke-width="15" stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="389.6"/>
                 </svg>
-                <div class="donut-center"><b>98%</b><span>Compliant</span></div>
+                <div class="donut-center"><b id="dashDonutValue">—</b><span>Last score</span></div>
               </div>
-              <div class="legend">
-                <div><span class="ld" style="background:var(--green)"></span>Compliant<b>98%</b></div>
-                <div><span class="ld" style="background:var(--red)"></span>Requires Attention<b>1%</b></div>
-                <div><span class="ld" style="background:#52525B"></span>Critical<b>1%</b></div>
-              </div>
+              <div class="legend" id="dashLegend"></div>
             </div>
-            <svg class="linechart" viewBox="0 0 420 190" role="img" aria-label="Gráfico de conformidade de janeiro a junho, subindo de 50% para 100%">
-              <defs><linearGradient id="lgfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E53935" stop-opacity=".35"/><stop offset="100%" stop-color="#E53935" stop-opacity="0"/></linearGradient></defs>
-              <g font-size="11" fill="#71717A" font-family="Inter,sans-serif">
-                <text x="0" y="18">100%</text><text x="6" y="58">75%</text><text x="6" y="98">50%</text><text x="6" y="138">25%</text><text x="12" y="172">0%</text>
-              </g>
-              <g stroke="#232327" stroke-width="1">
-                <line x1="42" y1="14" x2="410" y2="14"/><line x1="42" y1="54" x2="410" y2="54"/><line x1="42" y1="94" x2="410" y2="94"/><line x1="42" y1="134" x2="410" y2="134"/><line x1="42" y1="168" x2="410" y2="168"/>
-              </g>
-              <path d="M52 94 L122 66 L192 48 L262 34 L332 24 L402 15 L402 168 L52 168 Z" fill="url(#lgfill)"/>
-              <path d="M52 94 L122 66 L192 48 L262 34 L332 24 L402 15" fill="none" stroke="#E53935" stroke-width="2.5" stroke-linecap="round"/>
-              <g fill="#0B0B0D" stroke="#E53935" stroke-width="2.5">
-                <circle cx="52" cy="94" r="4.5"/><circle cx="122" cy="66" r="4.5"/><circle cx="192" cy="48" r="4.5"/><circle cx="262" cy="34" r="4.5"/><circle cx="332" cy="24" r="4.5"/><circle cx="402" cy="15" r="4.5"/>
-              </g>
-              <g font-size="11.5" fill="#A1A1AA" font-family="Inter,sans-serif" text-anchor="middle">
-                <text x="52" y="188">Jan</text><text x="122" y="188">Feb</text><text x="192" y="188">Mar</text><text x="262" y="188">Apr</text><text x="332" y="188">May</text><text x="402" y="188">Jun</text>
-              </g>
-            </svg>
+            <div>
+              <b id="dashOverviewTitle" style="font-size:16px"></b>
+              <p id="dashOverviewText" style="color:var(--muted);font-size:14px;line-height:1.6;margin:8px 0 0"></p>
+            </div>
           </div>
         </article>
 
@@ -147,24 +139,12 @@
             <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Recent Alerts</h2>
             <button class="link-btn red" type="button" id="viewAllAlerts">View All →</button>
           </div>
-          <div class="alerts">
-            <div class="alert">
-              <div class="alert-icon crit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></div>
-              <div><b>Clause of risk identified</b><span>Contract #CT-2025-047</span></div><time>2h ago</time>
-            </div>
-            <div class="alert">
-              <div class="alert-icon warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5h.01"/></svg></div>
-              <div><b>Renewal date approaching</b><span>Contract #CT-2025-052</span></div><time>4h ago</time>
-            </div>
-            <div class="alert">
-              <div class="alert-icon info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v5M12 7.5h.01"/></svg></div>
-              <div><b>3 contracts audited</b><span>Audit completed successfully</span></div><time>6h ago</time>
-            </div>
-            <div class="alert">
-              <div class="alert-icon ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
-              <div><b>Report available</b><span>Contract #CT-2025-051</span></div><time>1d ago</time>
-            </div>
+          <div class="empty-mini" id="alertsEmpty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <b>Sem alertas</b>
+            <p>Nenhum alerta por enquanto. Alertas reais surgem dos achados das suas auditorias.</p>
           </div>
+          <div class="alerts" id="alertsList" hidden></div>
         </article>
       </div>
 
@@ -175,16 +155,12 @@
             <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>Recent Contracts</h2>
             <button class="link-btn" type="button" data-goto="audits">View All →</button>
           </div>
-          <table>
-            <thead><tr><th>Contract #</th><th>Partner</th><th>Status</th><th>Last Audit</th><th>Actions</th></tr></thead>
-            <tbody>
-              <tr><td class="cnum">CT-2025-058</td><td data-l="Partner">Tech Solutions Ltda</td><td data-l="Status"><span class="status ok">Compliant</span></td><td data-l="Last Audit">05/12/2025</td><td><div class="row-actions"><button type="button" data-goto="audits" aria-label="Ver contrato CT-2025-058"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" data-goto="audits" aria-label="Baixar relatório do contrato CT-2025-058"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></button><button type="button" aria-label="Mais ações do contrato CT-2025-058"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button></div></td></tr>
-              <tr><td class="cnum">CT-2025-057</td><td data-l="Partner">Global Services S.A.</td><td data-l="Status"><span class="status review">Review</span></td><td data-l="Last Audit">04/12/2025</td><td><div class="row-actions"><button type="button" data-goto="audits" aria-label="Ver contrato CT-2025-057"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" data-goto="audits" aria-label="Baixar relatório do contrato CT-2025-057"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></button><button type="button" aria-label="Mais ações do contrato CT-2025-057"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button></div></td></tr>
-              <tr><td class="cnum">CT-2025-056</td><td data-l="Partner">Inova Comércio Ltda</td><td data-l="Status"><span class="status ok">Compliant</span></td><td data-l="Last Audit">02/12/2025</td><td><div class="row-actions"><button type="button" data-goto="audits" aria-label="Ver contrato CT-2025-056"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" data-goto="audits" aria-label="Baixar relatório do contrato CT-2025-056"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></button><button type="button" aria-label="Mais ações do contrato CT-2025-056"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button></div></td></tr>
-              <tr><td class="cnum">CT-2025-055</td><td data-l="Partner">Alpha Corp</td><td data-l="Status"><span class="status risk">At Risk</span></td><td data-l="Last Audit">01/12/2025</td><td><div class="row-actions"><button type="button" data-goto="audits" aria-label="Ver contrato CT-2025-055"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" data-goto="audits" aria-label="Baixar relatório do contrato CT-2025-055"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></button><button type="button" aria-label="Mais ações do contrato CT-2025-055"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button></div></td></tr>
-              <tr><td class="cnum">CT-2025-054</td><td data-l="Partner">Omega Indústria</td><td data-l="Status"><span class="status ok">Compliant</span></td><td data-l="Last Audit">30/11/2025</td><td><div class="row-actions"><button type="button" data-goto="audits" aria-label="Ver contrato CT-2025-054"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" data-goto="audits" aria-label="Baixar relatório do contrato CT-2025-054"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></button><button type="button" aria-label="Mais ações do contrato CT-2025-054"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button></div></td></tr>
-            </tbody>
-          </table>
+          <div class="empty-mini" id="contractsEmpty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>
+            <b>Nenhum contrato auditado ainda</b>
+            <p>Os contratos que você auditar no editor aparecem aqui, com score e data da análise.</p>
+          </div>
+          <div class="audit-list" id="contractsList" hidden></div>
         </article>
 
         <article class="secure">
@@ -194,7 +170,6 @@
           <button class="btn-red" type="button" data-goto="audits">Run New Audit →</button>
         </article>
       </div>
-      <p class="dash-note">Visão geral da carteira de contratos. Para auditar um contrato Solidity de verdade, use o botão Run New Audit: a análise roda no motor de 14 regras, aqui no navegador.</p>
     </section>
 
     <!-- ===== AUDIT VIEW ===== -->
@@ -212,7 +187,7 @@
           <div class="card-head">
             <div><h2>Contrato Solidity</h2><p>Cole o código, envie um arquivo .sol ou use um exemplo.</p></div>
           </div>
-          <div style="padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <div class="editor-tools" style="padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <input class="filename" id="filename" value="Vault.sol" aria-label="Nome do arquivo" />
             <select id="sampleSelect" class="btn" aria-label="Exemplos de contrato">
               <option value="">Exemplos…</option>

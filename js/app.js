@@ -29,10 +29,65 @@ document.querySelectorAll(".nav button").forEach(function(b){
 document.getElementById("bellBtn").addEventListener("click", function(){
   showView("dashboard");
   setTimeout(function(){ document.getElementById("alertsPanel").scrollIntoView({behavior:"smooth", block:"center"}); }, 60);
+  if(!window.__sessionAudits || !window.__sessionAudits.length) showToast("Sem alertas no momento — nenhuma auditoria foi feita ainda.");
 });
 document.getElementById("viewAllAlerts").addEventListener("click", function(){
-  showToast("Estes são os alertas recentes da carteira de exemplo.");
+  if(!window.__sessionAudits || !window.__sessionAudits.length){ showToast("Sem alertas ainda — rode a primeira auditoria no editor."); return; }
+  document.getElementById("alertsPanel").scrollIntoView({behavior:"smooth", block:"center"});
 });
+
+/* ===== Real session dashboard (starts empty, fills only from real audits) ===== */
+window.__sessionAudits = [];
+function updateDashboard(){
+  var audits = window.__sessionAudits;
+  var totalRisks = audits.reduce(function(s,a){ return s + a.findings.length; }, 0);
+  var last = audits.length ? audits[audits.length-1] : null;
+  document.getElementById("dashTotal").textContent = audits.length;
+  document.getElementById("dashAudits").textContent = audits.length;
+  document.getElementById("dashRisks").textContent = totalRisks;
+  document.getElementById("dashScore").textContent = last ? (last.score + "/100") : "—";
+  document.getElementById("emptyHero").hidden = audits.length > 0;
+  /* Overview */
+  document.getElementById("overviewEmpty").hidden = audits.length > 0;
+  var live = document.getElementById("overviewLive"); live.hidden = !last;
+  if(last){
+    var circ = 389.6;
+    var fg = document.getElementById("dashDonutFg");
+    fg.style.strokeDashoffset = circ - (circ * last.score / 100);
+    fg.style.stroke = last.score >= 85 ? "#22C55E" : last.score >= 60 ? "#F59E0B" : "#E53935";
+    document.getElementById("dashDonutValue").textContent = last.score + "%";
+    var counts = {critical:0,high:0,medium:0,low:0,info:0};
+    last.findings.forEach(function(f){ counts[f.severity]++; });
+    document.getElementById("dashLegend").innerHTML =
+      '<div><span class="ld" style="background:var(--critical)"></span>Crítico<b>'+counts.critical+'</b></div>' +
+      '<div><span class="ld" style="background:var(--high)"></span>Alto<b>'+counts.high+'</b></div>' +
+      '<div><span class="ld" style="background:var(--medium)"></span>Médio<b>'+counts.medium+'</b></div>' +
+      '<div><span class="ld" style="background:var(--low)"></span>Baixo<b>'+counts.low+'</b></div>';
+    document.getElementById("dashOverviewTitle").textContent = last.filename;
+    document.getElementById("dashOverviewText").textContent = "Última auditoria em " + last.when + " · Score " + last.score + "/100 · " + last.findings.length + " achado(s). Abra Audits para ver a linha exata de cada achado e o relatório completo.";
+  }
+  /* Alerts: from real findings of all session audits, newest first */
+  var allFindings = [];
+  audits.slice().reverse().forEach(function(a){ a.findings.forEach(function(f){ allFindings.push({a:a, f:f}); }); });
+  document.getElementById("alertsEmpty").hidden = allFindings.length > 0;
+  var alertsList = document.getElementById("alertsList"); alertsList.hidden = !allFindings.length;
+  if(allFindings.length){
+    var sevClass = {critical:"crit", high:"warn", medium:"info", low:"info", info:"ok"};
+    alertsList.innerHTML = allFindings.slice(0,5).map(function(x){
+      return '<div class="alert"><div class="alert-icon '+(sevClass[x.f.severity]||"info")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></div><div><b>'+x.f.title+'</b><span>'+x.a.filename+' · linha '+x.f.hits[0].line+'</span></div><time>'+x.a.whenShort+'</time></div>';
+    }).join("");
+  } else { alertsList.innerHTML = ""; }
+  /* Recent contracts: real audits only */
+  document.getElementById("contractsEmpty").hidden = audits.length > 0;
+  var cList = document.getElementById("contractsList"); cList.hidden = !audits.length;
+  if(audits.length){
+    cList.innerHTML = audits.slice().reverse().map(function(a){
+      var cls = a.score >= 85 ? "ok" : a.score >= 60 ? "warn" : "bad";
+      return '<div class="audit-item"><div class="ai-main"><b>'+a.filename.replace(/</g,"&lt;")+'</b><span>'+a.when+' · '+a.findings.length+' achado(s)</span></div><span class="score-pill '+cls+'">'+a.score+'/100</span><button class="btn btn-sm" type="button" data-goto="audits">Ver</button></div>';
+    }).join("");
+    cList.querySelectorAll("[data-goto]").forEach(function(el){ el.addEventListener("click", function(){ showView(el.getAttribute("data-goto")); }); });
+  } else { cList.innerHTML = ""; }
+}
 
 /* ===== Audit engine (14 rules) ===== */
 var SAMPLES = {
@@ -259,6 +314,9 @@ function analyze(){
     clearInterval(timer); bar.style.width="100%";
     var findings=runRules($("code").value);
     lastReport={findings:findings, score:computeScore(findings)};
+    var now=new Date();
+    window.__sessionAudits.push({filename:$("filename").value||"Contrato.sol", score:lastReport.score, findings:findings, when:now.toLocaleString("pt-BR"), whenShort:now.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})});
+    if(typeof updateDashboard==="function") updateDashboard();
     renderScore(); renderFindings(); renderChecks(findings);
     setTimeout(function(){ prog.classList.remove("on"); bar.style.width="0"; },350);
     btn.disabled=false; btn.textContent="▶ Analisar contrato";
