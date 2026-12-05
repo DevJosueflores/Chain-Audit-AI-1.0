@@ -351,6 +351,13 @@ var STORE_KEY="chainAuditAI.v1";
 var creditsState={credits:0, usedSigs:[]};
 var solPriceUSD=null;
 var solPriceSource="";
+/* ===== Monitoramento automático da carteira ===== */
+var MONITOR_INTERVAL_MS=20000;
+var monitorTimer=null;
+var monitorBaseline=null;
+var monitorChecking=false;
+var monitorPaused=false;
+var monitorLastCheckAt=null;
 
 function loadStore(){
   try{
@@ -403,7 +410,7 @@ function updatePriceUI(){
 }
 function fetchSolPrice(){
   $("solPriceLabel").textContent="buscando preço atual…";
-  fetch("https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd")
+  return fetch("https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd")
     .then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r.json(); })
     .then(function(j){
       var p=j && j.solana && j.solana.usd;
@@ -467,6 +474,128 @@ $("copyWalletBtn").addEventListener("click", function(){
     navigator.clipboard.writeText(PAY_WALLET).then(function(){ showToast("Carteira copiada."); }, function(){ showToast("Não foi possível copiar automaticamente."); });
   } else showToast("Cópia automática não suportada neste navegador.");
 });
+
+/* ===== Detecção automática de pagamento (polling no RPC da Solana) ===== */
+function monitorSetUI(state, title, errorMsg){
+  var box=$("monitorBox"); if(!box) return;
+  box.classList.toggle("is-error", state==="error");
+  box.classList.toggle("is-success", state==="success");
+  if(title) $("monitorTitle").textContent=title;
+  var err=$("monitorError");
+  if(errorMsg){ err.hidden=false; err.textContent=errorMsg; }
+  else { err.hidden=true; err.textContent=""; }
+}
+function monitorStamp(){
+  monitorLastCheckAt=new Date();
+  var el=$("monitorLastCheck");
+  if(el) el.textContent=monitorLastCheckAt.toLocaleTimeString("pt-BR")+" de "+monitorLastCheckAt.toLocaleDateString("pt-BR");
+}
+function checkTxReceived(sig){
+  return solanaRpc("getTransaction",[sig,{encoding:"jsonParsed", commitment:"confirmed", maxSupportedTransactionVersion:0}])
+    .then(function(res){
+      if(res.error) throw new Error(res.error.message||"erro no RPC");
+      var tx=res.result;
+      if(!tx) return null;
+      if(tx.meta && tx.meta.err) return {failed:true, receivedSOL:0};
+      var keys=(tx.transaction && tx.transaction.message && tx.transaction.message.accountKeys)||[];
+      var idx=-1;
+      for(var i=0;i<keys.length;i++){ var pk=typeof keys[i]==="string" ? keys[i] : keys[i].pubkey; if(pk===PAY_WALLET){ idx=i; break; } }
+      if(idx<0) return {notOurs:true, receivedSOL:0};
+      var pre=(tx.meta.preBalances||[])[idx], post=(tx.meta.postBalances||[])[idx];
+      if(typeof pre!=="number" || typeof post!=="number") return null;
+      return {receivedSOL:(post-pre)/1e9};
+    });
+}
+function grantAutoCredits(sig, receivedSOL, receivedUSD){
+  if(creditsState.usedSigs.indexOf(sig)>=0) return false;
+  creditsState.credits+=CREDITS_PER_PACK;
+  creditsState.usedSigs.push(sig);
+  saveCredits();
+  updateCreditsUI();
+  monitorSetUI("success","Pagamento detectado, 5 auditorias liberadas","");
+  showPayStatus("ok","Pagamento detectado, 5 auditorias liberadas. Detecção automática: "+receivedSOL.toFixed(6)+" SOL ≈ "+fmtUSD(receivedUSD)+" recebidos na carteira oficial (assinatura "+sig.slice(0,12)+"…). Saldo atual: "+creditsState.credits+" auditoria(s).");
+  showToast("Pagamento detectado — 5 auditorias liberadas.");
+  return true;
+}
+function pollWalletOnce(){
+  if(monitorPaused || monitorChecking) return Promise.resolve(false);
+  monitorChecking=true;
+  var priceReady = solPriceUSD ? Promise.resolve() : fetchSolPrice();
+  return Promise.resolve(priceReady)
+    .then(function(){ return solanaRpc("getSignaturesForAddress",[PAY_WALLET,{limit:25}]); })
+    .then(function(res){
+      if(res && res.error) throw new Error(res.error.message||"erro no RPC da Solana");
+      var list=(res && res.result)||[];
+      var sigs=list.map(function(x){ return x.signature; }).filter(Boolean);
+      monitorStamp();
+      if(monitorBaseline===null){
+        monitorBaseline={};
+        sigs.forEach(function(s){ monitorBaseline[s]=true; });
+        monitorSetUI("monitoring","Monitorando sua carteira, aguardando pagamento...","");
+        monitorChecking=false;
+        return false;
+      }
+      var fresh=sigs.filter(function(s){ return !monitorBaseline[s]; });
+      fresh.forEach(function(s){ monitorBaseline[s]=true; });
+      var candidates=fresh.filter(function(s){ return creditsState.usedSigs.indexOf(s)<0; });
+      if(!candidates.length){
+        if(!$("monitorBox").classList.contains("is-success")) monitorSetUI("monitoring","Monitorando sua carteira, aguardando pagamento...","");
+        monitorChecking=false;
+        return false;
+      }
+      if(!solPriceUSD){
+        monitorSetUI("error","Monitorando sua carteira, aguardando pagamento...","A verificação automática encontrou transação(ões) nova(s), mas o preço atual do SOL não está carregado, então não foi possível confirmar o valor de US$ 100. Toque em “Atualizar preço do SOL” ou use a verificação manual com a assinatura.");
+        monitorChecking=false;
+        return false;
+      }
+      var chain=Promise.resolve(false);
+      candidates.slice().reverse().forEach(function(sig){
+        chain=chain.then(function(already){
+          if(already) return true;
+          return checkTxReceived(sig).then(function(info){
+            if(!info || info.failed || info.notOurs || !(info.receivedSOL>0)) return false;
+            var usd=info.receivedSOL*solPriceUSD;
+            if(usd < PAY_USD) return false;
+            return grantAutoCredits(sig, info.receivedSOL, usd);
+          }).catch(function(){ return false; });
+        });
+      });
+      return chain.then(function(granted){
+        if(!granted) monitorSetUI("monitoring","Monitorando sua carteira, aguardando pagamento...","");
+        monitorChecking=false;
+        return granted;
+      });
+    })
+    .catch(function(err){
+      monitorStamp();
+      monitorSetUI("error","Monitoramento ativo, mas a última verificação falhou","O RPC público da Solana não respondeu na última verificação ("+(err && err.message ? err.message : "erro de rede")+"). O monitoramento continua tentando automaticamente a cada 20 segundos. Se você já pagou, use a verificação manual com a assinatura da transação abaixo.");
+      monitorChecking=false;
+      return false;
+    });
+}
+function startMonitoring(){
+  if(monitorTimer) return;
+  pollWalletOnce();
+  monitorTimer=setInterval(pollWalletOnce, MONITOR_INTERVAL_MS);
+}
+function setMonitorPaused(paused){
+  monitorPaused=paused;
+  $("monitorToggleBtn").textContent=paused ? "Retomar monitoramento" : "Pausar monitoramento";
+  var hint=$("monitorNextHint");
+  if(paused){
+    monitorSetUI("error","Monitoramento pausado","");
+    if(hint) hint.textContent=" · pausado por você — toque em Retomar para voltar a verificar.";
+  } else {
+    monitorSetUI("monitoring","Monitorando sua carteira, aguardando pagamento...","");
+    if(hint) hint.textContent=" · próxima verificação automática em instantes.";
+    pollWalletOnce();
+  }
+}
+$("monitorNowBtn").addEventListener("click", function(){
+  if(monitorPaused) setMonitorPaused(false); else pollWalletOnce();
+  showToast("Verificando a carteira na rede Solana agora…");
+});
+$("monitorToggleBtn").addEventListener("click", function(){ setMonitorPaused(!monitorPaused); });
 
 /* ===== Relatório PDF promocional ===== */
 function downloadPDF(){
@@ -539,6 +668,7 @@ $("pdfBtn").addEventListener("click", downloadPDF);
 loadStore();
 updateCreditsUI();
 fetchSolPrice();
+startMonitoring();
 if(typeof updateDashboard==="function") updateDashboard();
 
 var steps=["Lendo o contrato e a versão do compilador…","Verificando reentrância e chamadas externas…","Checando controle de acesso e funções sensíveis…","Analisando timestamp, aleatoriedade e loops…","Gerando pontuação e relatório…"];

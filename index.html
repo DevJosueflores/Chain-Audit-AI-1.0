@@ -193,7 +193,7 @@
       <!-- ===== Pagamento em SOL ===== -->
       <section class="pay-panel" id="payPanel" aria-label="Pagamento em SOL">
         <h2>Pagamento em SOL — US$ 100 por 5 auditorias</h2>
-        <p class="pay-sub">Envie o valor em SOL (Solana) para a carteira abaixo. Depois de pagar, cole a assinatura da transação (tx signature) e clique em verificar: a página confere a transação direto na rede Solana, via RPC público, e libera os 5 créditos na hora.</p>
+        <p class="pay-sub">Envie o valor em SOL (Solana) para a carteira abaixo. Com esta página aberta, o sistema <strong style="color:var(--ink)">monitora automaticamente</strong> essa carteira na rede Solana e libera os 5 créditos sozinho quando o pagamento cair — sem você precisar colar nada. Se preferir, ou se já pagou antes de abrir a página, use a verificação manual com a assinatura da transação, mais abaixo.</p>
         <div class="pay-grid">
           <div class="pay-box">
             <label>Valor a enviar</label>
@@ -210,18 +210,29 @@
             </div>
           </div>
         </div>
+        <div class="monitor-box" id="monitorBox" role="status" aria-live="polite">
+          <div class="monitor-head"><span class="monitor-dot" id="monitorDot" aria-hidden="true"></span><span id="monitorTitle">Monitorando sua carteira, aguardando pagamento...</span></div>
+          <p class="monitor-detail">Detecção automática enquanto esta página estiver aberta: a página consulta o RPC público da Solana a cada 20 segundos, procurando uma nova transação de entrada de pelo menos US$ 100 em SOL para a carteira acima. Última verificação: <b id="monitorLastCheck">ainda não verificou</b><span id="monitorNextHint"> · próxima verificação automática em instantes.</span></p>
+          <p class="monitor-detail">Quando um pagamento válido for encontrado, você verá aqui: <b>“Pagamento detectado, 5 auditorias liberadas”</b>. Cada assinatura só libera créditos uma vez.</p>
+          <p class="monitor-error" id="monitorError" hidden></p>
+          <div class="monitor-actions">
+            <button class="btn btn-sm" type="button" id="monitorNowBtn">Verificar agora</button>
+            <button class="btn btn-sm btn-ghost" type="button" id="monitorToggleBtn">Pausar monitoramento</button>
+          </div>
+        </div>
         <ol class="pay-steps">
           <li>Abra sua carteira Solana (Phantom, Solflare ou outra) ou uma exchange que envie para a rede Solana.</li>
           <li>Envie o valor em SOL acima para a carteira indicada, <strong style="color:var(--ink)">na rede Solana</strong>. Envio em outra rede não é detectado.</li>
-          <li>Após a confirmação, copie a <strong style="color:var(--ink)">assinatura da transação</strong> (tx signature) no explorador da sua carteira.</li>
-          <li>Cole a assinatura no campo abaixo e clique em <strong style="color:var(--ink)">Verificar pagamento</strong>.</li>
+          <li><strong style="color:var(--ink)">Automático (recomendado):</strong> mantenha esta página aberta e aguardando — o monitoramento detecta o pagamento e libera os 5 créditos sozinho.</li>
+          <li><strong style="color:var(--ink)">Manual (alternativa):</strong> se o monitoramento falhar, se você fechou a página ou se já pagou antes de abri-la, copie a <strong style="color:var(--ink)">assinatura da transação</strong> (tx signature), cole no campo abaixo e clique em <strong style="color:var(--ink)">Verificar pagamento</strong>.</li>
         </ol>
+        <p style="margin:16px 0 6px;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)">Verificação manual — alternativa</p>
         <div class="pay-row">
           <input id="txInput" type="text" placeholder="Cole aqui a assinatura da transação (tx signature)" aria-label="Assinatura da transação Solana" autocomplete="off" spellcheck="false" />
           <button class="btn btn-primary" type="button" id="verifyPayBtn">Verificar pagamento</button>
         </div>
         <div class="pay-status" id="payStatus" role="status"></div>
-        <p class="pay-note">Transparência: a verificação é feita no seu navegador, via RPC público da Solana (api.mainnet-beta.solana.com), conferindo destino, valor e confirmação da transação. Cada assinatura libera créditos uma única vez. Os créditos e o histórico ficam salvos apenas neste navegador/dispositivo (armazenamento local) — limpar os dados do navegador apaga os créditos. Para um controle de pagamentos à prova de fraude em produção, seria necessário um servidor próprio validando as transações.</p>
+        <p class="pay-note">Transparência — como o monitoramento funciona: ele é feito <strong style="color:var(--muted)">no seu navegador, enquanto esta página estiver aberta</strong>, consultando o RPC público da Solana (api.mainnet-beta.solana.com) a cada 20 segundos. Se você fechar a página ou a aba, o monitoramento para — ele volta ao reabrir a página, e pagamentos feitos com a página fechada podem ser liberados pela verificação manual acima. Não há servidor acompanhando sua carteira 24 horas. A verificação confere destino, valor e confirmação da transação, e cada assinatura libera créditos uma única vez. Os créditos e o histórico ficam salvos apenas neste navegador/dispositivo (armazenamento local) — trocar de aparelho/navegador não transfere os créditos, e limpar os dados do navegador apaga os créditos. Para um controle de pagamentos à prova de fraude em produção, seria necessário um servidor próprio validando as transações.</p>
       </section>
 
       <main class="workspace">
