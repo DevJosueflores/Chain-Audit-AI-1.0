@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Chain Audit AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="statusbar">
+    <div class="status-left"><span class="dot"></span> Motor de auditoria ativo <span>· Chain Audit AI v1.0</span></div>
+    <div class="status-right">
+      <span class="pill">Rede alvo <strong>Ethereum / EVM</strong></span>
+      <span class="pill">Linguagem <strong>Solidity</strong></span>
+      <span class="pill">Verificações <strong>14 regras</strong></span>
+    </div>
+  </div>
+
+  <section class="hero">
+    <div>
+      <h1>Audite smart contracts antes de ir para a <em>mainnet.</em></h1>
+      <p>Cole o código Solidity, rode a análise e receba um relatório objetivo: pontuação de segurança, vulnerabilidades por severidade, linha exata do problema e como corrigir.</p>
+    </div>
+    <div class="hero-card">
+      <h3>Por que auditar</h3>
+      <div class="hero-stats">
+        <div class="hstat"><b>14</b><span>regras de segurança verificadas</span></div>
+        <div class="hstat"><b>5</b><span>níveis de severidade</span></div>
+        <div class="hstat"><b>100</b><span>pontuação máxima de segurança</span></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <!-- EDITOR -->
+    <section class="card" aria-label="Editor de código">
+      <div class="card-head">
+        <div><h2>Contrato Solidity</h2><p>Cole o código, envie um arquivo .sol ou use um exemplo.</p></div>
+      </div>
+      <div style="padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input class="filename" id="filename" value="Vault.sol" aria-label="Nome do arquivo" />
+        <select id="sampleSelect" class="btn" aria-label="Exemplos de contrato">
+          <option value="">Exemplos…</option>
+          <option value="vulnerable">Vault vulnerável — para teste</option>
+          <option value="token">Token ERC-20 com falhas médias</option>
+          <option value="secure">Contrato seguro — boas práticas</option>
+        </select>
+        <label class="btn btn-sm" for="fileInput" style="cursor:pointer">Enviar .sol</label>
+        <input class="hidden-file" type="file" id="fileInput" accept=".sol,.txt" />
+        <button class="btn btn-sm btn-ghost" id="clearBtn" type="button">Limpar</button>
+      </div>
+      <div class="editor-wrap">
+        <div class="linenos" id="linenos" aria-hidden="true"><div>1</div></div>
+        <textarea id="code" spellcheck="false" aria-label="Código Solidity"></textarea>
+      </div>
+      <div class="progress" id="progress"><div class="progress-bar"><i id="progressBar"></i></div><p id="progressText">Iniciando análise…</p></div>
+      <div class="editor-foot">
+        <div class="meta"><span><b id="lineCount">0</b> linhas</span><span><b id="charCount">0</b> caracteres</span><span><b id="funcCount">0</b> funções</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" id="copyBtn" type="button">Copiar relatório</button>
+          <button class="btn" id="downloadBtn" type="button">Baixar relatório</button>
+          <button class="btn btn-primary" id="analyzeBtn" type="button">▶ Analisar contrato</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCORE -->
+    <aside class="card score-card" aria-label="Pontuação de segurança">
+      <div class="score-top">
+        <div class="ring">
+          <svg width="112" height="112" viewBox="0 0 112 112">
+            <circle cx="56" cy="56" r="48" fill="none" stroke="var(--surface2)" stroke-width="10"/>
+            <circle id="ringFg" cx="56" cy="56" r="48" fill="none" stroke="var(--info)" stroke-width="10" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
+          </svg>
+          <div class="ring-center"><b id="scoreValue">—</b><span>Score</span></div>
+        </div>
+        <div class="score-info">
+          <h3 id="scoreTitle">Nenhuma análise ainda</h3>
+          <p id="scoreDesc">Rode a análise para gerar a pontuação e a lista completa de achados do contrato.</p>
+          <span class="badge idle" id="riskBadge">Aguardando análise</span>
+        </div>
+      </div>
+      <div class="sev-list" id="sevList">
+        <div class="sev-row"><label><span class="sdot" style="background:var(--critical)"></span>Crítico</label><div class="bar"><i id="bar-critical" style="background:var(--critical);width:0%"></i></div><output id="count-critical">0</output></div>
+        <div class="sev-row"><label><span class="sdot" style="background:var(--high)"></span>Alto</label><div class="bar"><i id="bar-high" style="background:var(--high);width:0%"></i></div><output id="count-high">0</output></div>
+        <div class="sev-row"><label><span class="sdot" style="background:var(--medium)"></span>Médio</label><div class="bar"><i id="bar-medium" style="background:var(--medium);width:0%"></i></div><output id="count-medium">0</output></div>
+        <div class="sev-row"><label><span class="sdot" style="background:var(--low)"></span>Baixo</label><div class="bar"><i id="bar-low" style="background:var(--low);width:0%"></i></div><output id="count-low">0</output></div>
+        <div class="sev-row"><label><span class="sdot" style="background:var(--info)"></span>Info</label><div class="bar"><i id="bar-info" style="background:var(--info);width:0%"></i></div><output id="count-info">0</output></div>
+      </div>
+      <div class="kv">
+        <div><b id="kvFindings">0</b><span>achados no total</span></div>
+        <div><b id="kvChecks">0 / 14</b><span>verificações aprovadas</span></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- FINDINGS -->
+  <div class="section-head">
+    <div><h2>Resultado da auditoria</h2><p id="findingsSub">Os achados aparecem aqui, ordenados da maior para a menor severidade.</p></div>
+    <div class="filters" id="filters">
+      <button class="chip active" data-filter="all" type="button">Todos</button>
+      <button class="chip" data-filter="critical" type="button">Crítico</button>
+      <button class="chip" data-filter="high" type="button">Alto</button>
+      <button class="chip" data-filter="medium" type="button">Médio</button>
+      <button class="chip" data-filter="low" type="button">Baixo</button>
+      <button class="chip" data-filter="info" type="button">Info</button>
+    </div>
+  </div>
+  <section class="findings" id="findings">
+    <div class="empty" id="emptyState">
+      <h3>Pronto para auditar</h3>
+      <p>Use o exemplo “Vault vulnerável” para ver a auditoria funcionando na prática, ou cole o seu próprio contrato e clique em <strong>Analisar contrato</strong>.</p>
+    </div>
+  </section>
+
+  <!-- CHECKS -->
+  <div class="section-head"><div><h2>Verificações realizadas</h2><p>Cada regra abaixo é executada em toda análise.</p></div></div>
+  <section class="checks" id="checksGrid"></section>
+
+  <!-- HOW -->
+  <div class="section-head"><div><h2>Como funciona</h2><p>Três passos, sem instalar nada — tudo roda aqui no navegador.</p></div></div>
+  <section class="how">
+    <article class="step"><n>PASSO 01</n><h3>Cole ou envie o contrato</h3><p>Cole o código Solidity, envie um arquivo .sol ou carregue um dos exemplos prontos para testar o motor.</p></article>
+    <article class="step"><n>PASSO 02</n><h3>Rode a análise</h3><p>O motor verifica 14 regras conhecidas de segurança EVM — de reentrância a uso inseguro de <em>delegatecall</em> — e cruza cada achado com a linha do código.</p></article>
+    <article class="step"><n>PASSO 03</n><h3>Corrija e exporte</h3><p>Leia a recomendação de cada achado, corrija o contrato e baixe o relatório completo para guardar ou compartilhar com a equipe.</p></article>
+  </section>
+
+  <footer>
+    <span>Chain Audit AI v1.0 — Auditoria estática de contratos Solidity / EVM</span>
+    <span>Análise feita no navegador · Nenhum código é enviado para servidor</span>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
