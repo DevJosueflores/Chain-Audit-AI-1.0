@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Chain Audit AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="mobile-header">
+  <svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 3 7 9v13c0 10.5 7.2 18.6 17 23 9.8-4.4 17-12.5 17-23V9L24 3Z" fill="#1A0D0D" stroke="#E53935" stroke-width="2.6"/><path d="m16.5 24.5 5.4 5.4L32 19.5" stroke="#E53935" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div><b>Chain Audit AI</b><span>Smart contract security</span></div>
+</header>
+<div class="layout">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 3 7 9v13c0 10.5 7.2 18.6 17 23 9.8-4.4 17-12.5 17-23V9L24 3Z" fill="#1A0D0D" stroke="#E53935" stroke-width="2.6"/><path d="m16.5 24.5 5.4 5.4L32 19.5" stroke="#E53935" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><b>Chain Audit AI</b><span>Smart contract security</span></div>
+    </div>
+    <nav class="nav" aria-label="Menu principal">
+      <button type="button" class="active" data-nav="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10.5 9-7 9 7"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>Dashboard</button>
+      <button type="button" data-nav="contracts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>Contracts</button>
+      <button type="button" data-nav="audits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 11.5 2.2 2.2L15.5 9"/></svg>Audits</button>
+      <button type="button" data-nav="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Alerts</button>
+      <button type="button" data-nav="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 18v-5M12 18V9M16 18v-8"/></svg>Reports</button>
+      <button type="button" data-nav="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>Settings</button>
+      <button type="button" data-nav="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>Help</button>
+    </nav>
+    <div class="side-card">
+      <div class="sc-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#E53935" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="m9.5 14.5 1.8 1.8 3.4-3.8"/></svg></div>
+      <p>Smart Contract Auditing for a Safer Business<span>Verificações automáticas de segurança para contratos Solidity / EVM.</span></p>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <div class="main">
+
+    <!-- ===== DASHBOARD VIEW ===== -->
+    <section class="view" id="view-dashboard">
+      <div class="topbar">
+        <div>
+          <h1>Welcome Back!</h1>
+          <p class="sub">Here's your contract audit overview.</p>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" type="button" id="bellBtn" aria-label="Notificações">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          </button>
+          <button class="icon-btn" type="button" aria-label="Tema escuro ativo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+          <button class="date-filter" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Last 30 days<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="m6 9 6 6 6-6"/></svg></button>
+        </div>
+      </div>
+
+      <!-- Stat cards: real session data only, starts at zero -->
+      <div class="stats">
+        <article class="stat">
+          <div class="stat-top">
+            <div style="display:flex;gap:13px;align-items:center">
+              <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg></div>
+              <div><b id="dashTotal">0</b><label>Total Contracts</label></div>
+            </div>
+          </div>
+        </article>
+        <article class="stat">
+          <div class="stat-top">
+            <div style="display:flex;gap:13px;align-items:center">
+              <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 11.5 2.2 2.2L15.5 9"/></svg></div>
+              <div><b id="dashAudits">0</b><label>Audits Completed</label></div>
+            </div>
+          </div>
+        </article>
+        <article class="stat">
+          <div class="stat-top">
+            <div style="display:flex;gap:13px;align-items:center">
+              <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></div>
+              <div><b id="dashRisks">0</b><label>Risks Identified</label></div>
+            </div>
+          </div>
+        </article>
+        <article class="stat">
+          <div class="stat-top">
+            <div style="display:flex;gap:13px;align-items:center">
+              <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+              <div><b id="dashScore">—</b><label>Last Audit Score</label></div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Empty state: shown until the first real audit runs -->
+      <article class="empty-hero" id="emptyHero">
+        <div class="eh-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 11.5 2.2 2.2L15.5 9"/></svg></div>
+        <h2>Ainda não há auditorias</h2>
+        <p>Você ainda não auditou nenhum contrato. No editor, confirme seu pacote de créditos (US$ 100 em SOL = 5 auditorias), cole um contrato Solidity, envie um arquivo .sol ou use um dos exemplos para fazer a primeira auditoria de verdade. Score, riscos e histórico só aparecem aqui depois disso.</p>
+        <button class="btn-red" type="button" data-goto="audits">Run New Audit →</button>
+      </article>
+
+      <!-- Overview + Alerts -->
+      <div class="panels">
+        <article class="panel" id="overviewPanel">
+          <div class="panel-head">
+            <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></svg>Audit Overview</h2>
+            <button class="link-btn" type="button" data-goto="audits">View Details →</button>
+          </div>
+          <div class="empty-mini" id="overviewEmpty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></svg>
+            <b>Sem dados ainda</b>
+            <p>Nenhuma auditoria concluída nesta sessão. O resumo aparece aqui depois da primeira análise.</p>
+          </div>
+          <div class="overview-live" id="overviewLive" hidden>
+            <div class="donut-wrap">
+              <div class="donut">
+                <svg width="148" height="148" viewBox="0 0 148 148">
+                  <circle cx="74" cy="74" r="62" fill="none" stroke="#26262B" stroke-width="15"/>
+                  <circle id="dashDonutFg" cx="74" cy="74" r="62" fill="none" stroke="#E53935" stroke-width="15" stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="389.6"/>
+                </svg>
+                <div class="donut-center"><b id="dashDonutValue">—</b><span>Last score</span></div>
+              </div>
+              <div class="legend" id="dashLegend"></div>
+            </div>
+            <div>
+              <b id="dashOverviewTitle" style="font-size:16px"></b>
+              <p id="dashOverviewText" style="color:var(--muted);font-size:14px;line-height:1.6;margin:8px 0 0"></p>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel" id="alertsPanel">
+          <div class="panel-head">
+            <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Recent Alerts</h2>
+            <button class="link-btn red" type="button" id="viewAllAlerts">View All →</button>
+          </div>
+          <div class="empty-mini" id="alertsEmpty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <b>Sem alertas</b>
+            <p>Nenhum alerta por enquanto. Alertas reais surgem dos achados das suas auditorias.</p>
+          </div>
+          <div class="alerts" id="alertsList" hidden></div>
+        </article>
+      </div>
+
+      <!-- Contracts + Secure -->
+      <div class="bottom-grid">
+        <article class="panel" id="contractsPanel">
+          <div class="panel-head">
+            <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>Recent Contracts</h2>
+            <button class="link-btn" type="button" data-goto="audits">View All →</button>
+          </div>
+          <div class="empty-mini" id="contractsEmpty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>
+            <b>Nenhum contrato auditado ainda</b>
+            <p>Os contratos que você auditar no editor aparecem aqui, com score e data da análise.</p>
+          </div>
+          <div class="audit-list" id="contractsList" hidden></div>
+        </article>
+
+        <article class="secure">
+          <svg class="shield" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 3 7 9v13c0 10.5 7.2 18.6 17 23 9.8-4.4 17-12.5 17-23V9L24 3Z" fill="#1A0D0D" stroke="#E53935" stroke-width="2.6"/><path d="m16.5 24.5 5.4 5.4L32 19.5" stroke="#E53935" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <h2>Secure Your Contracts</h2>
+          <p>Ensure compliance and minimize risks.</p>
+          <button class="btn-red" type="button" data-goto="audits">Run New Audit →</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== AUDIT VIEW ===== -->
+    <section class="view" id="view-audit" hidden>
+      <div class="audit-head">
+        <div>
+          <h1>Auditoria de contrato</h1>
+          <p>Cole o código Solidity, envie um arquivo .sol ou use um exemplo. O motor verifica 16 regras de segurança e devolve score de 0 a 100, com a linha exata de cada achado e como corrigir. Cada auditoria consome 1 crédito — o pacote de US$ 100 em SOL libera 5.</p>
+        </div>
+        <button class="btn" type="button" data-goto="dashboard">← Voltar ao Dashboard</button>
+      </div>
+
+      <!-- ===== Créditos ===== -->
+      <div class="credits-bar" role="status">
+        <div><span class="c-num" id="creditsNum">0</span></div>
+        <div class="c-label"><b style="color:var(--ink)">créditos de auditoria restantes</b><br>Pacote: US$ 100 em SOL = 5 auditorias. Os créditos ficam salvos neste navegador/dispositivo.</div>
+        <div class="credits-dots" id="creditsDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+
+      <!-- ===== Pagamento em SOL ===== -->
+      <section class="pay-panel" id="payPanel" aria-label="Pagamento em SOL">
+        <h2>Pagamento em SOL — US$ 100 por 5 auditorias</h2>
+        <p class="pay-sub">Envie o valor em SOL (Solana) para a carteira abaixo. Com esta página aberta, o sistema <strong style="color:var(--ink)">monitora automaticamente</strong> essa carteira na rede Solana e libera os 5 créditos sozinho quando o pagamento cair — sem você precisar colar nada. Se preferir, ou se já pagou antes de abrir a página, use a verificação manual com a assinatura da transação, mais abaixo.</p>
+        <div class="pay-grid">
+          <div class="pay-box">
+            <label>Valor a enviar</label>
+            <b id="solAmount">— SOL</b>
+            <p>Equivalente a US$ 100,00. Preço do SOL: <span id="solPriceLabel">buscando preço atual…</span></p>
+            <p id="solPriceNote">Se o preço ao vivo não carregar, confira o valor em SOL na sua carteira/exchange antes de enviar — a verificação usa o preço exibido aqui.</p>
+          </div>
+          <div class="pay-box">
+            <label>Carteira para receber (Solana)</label>
+            <div class="mono" id="walletAddr">3712ufeQC3AbwpphoTdAtxiQ4Jw2gSMHBCeDPTHXfW3G</div>
+            <div class="pay-row" style="margin-top:10px">
+              <button class="btn btn-sm" type="button" id="copyWalletBtn">Copiar carteira</button>
+              <button class="btn btn-sm btn-ghost" type="button" id="refreshPriceBtn">Atualizar preço do SOL</button>
+            </div>
+          </div>
+        </div>
+        <div class="monitor-box" id="monitorBox" role="status" aria-live="polite">
+          <div class="monitor-head"><span class="monitor-dot" id="monitorDot" aria-hidden="true"></span><span id="monitorTitle">Monitorando sua carteira, aguardando pagamento...</span></div>
+          <p class="monitor-detail">Detecção automática enquanto esta página estiver aberta: a página consulta o RPC público da Solana a cada 20 segundos, procurando uma nova transação de entrada de pelo menos US$ 100 em SOL para a carteira acima. Última verificação: <b id="monitorLastCheck">ainda não verificou</b><span id="monitorNextHint"> · próxima verificação automática em instantes.</span></p>
+          <p class="monitor-detail">Quando um pagamento válido for encontrado, você verá aqui: <b>“Pagamento detectado, 5 auditorias liberadas”</b>. Cada assinatura só libera créditos uma vez.</p>
+          <p class="monitor-error" id="monitorError" hidden></p>
+          <div class="monitor-actions">
+            <button class="btn btn-sm" type="button" id="monitorNowBtn">Verificar agora</button>
+            <button class="btn btn-sm btn-ghost" type="button" id="monitorToggleBtn">Pausar monitoramento</button>
+          </div>
+        </div>
+        <ol class="pay-steps">
+          <li>Abra sua carteira Solana (Phantom, Solflare ou outra) ou uma exchange que envie para a rede Solana.</li>
+          <li>Envie o valor em SOL acima para a carteira indicada, <strong style="color:var(--ink)">na rede Solana</strong>. Envio em outra rede não é detectado.</li>
+          <li><strong style="color:var(--ink)">Automático (recomendado):</strong> mantenha esta página aberta e aguardando — o monitoramento detecta o pagamento e libera os 5 créditos sozinho.</li>
+          <li><strong style="color:var(--ink)">Manual (alternativa):</strong> se o monitoramento falhar, se você fechou a página ou se já pagou antes de abri-la, copie a <strong style="color:var(--ink)">assinatura da transação</strong> (tx signature), cole no campo abaixo e clique em <strong style="color:var(--ink)">Verificar pagamento</strong>.</li>
+        </ol>
+        <p style="margin:16px 0 6px;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)">Verificação manual — alternativa</p>
+        <div class="pay-row">
+          <input id="txInput" type="text" placeholder="Cole aqui a assinatura da transação (tx signature)" aria-label="Assinatura da transação Solana" autocomplete="off" spellcheck="false" />
+          <button class="btn btn-primary" type="button" id="verifyPayBtn">Verificar pagamento</button>
+        </div>
+        <div class="pay-status" id="payStatus" role="status"></div>
+        <p class="pay-note">Transparência — como o monitoramento funciona: ele é feito <strong style="color:var(--muted)">no seu navegador, enquanto esta página estiver aberta</strong>, consultando o RPC público da Solana (api.mainnet-beta.solana.com) a cada 20 segundos. Se você fechar a página ou a aba, o monitoramento para — ele volta ao reabrir a página, e pagamentos feitos com a página fechada podem ser liberados pela verificação manual acima. Não há servidor acompanhando sua carteira 24 horas. A verificação confere destino, valor e confirmação da transação, e cada assinatura libera créditos uma única vez. Os créditos e o histórico ficam salvos apenas neste navegador/dispositivo (armazenamento local) — trocar de aparelho/navegador não transfere os créditos, e limpar os dados do navegador apaga os créditos. Para um controle de pagamentos à prova de fraude em produção, seria necessário um servidor próprio validando as transações.</p>
+      </section>
+
+      <!-- ===== Guia completo: pagamento e créditos ===== -->
+      <section class="guide-panel" id="guidePanel" aria-label="Como funciona o pagamento e os créditos">
+        <h2>Como funciona o pagamento e os créditos</h2>
+        <p class="guide-intro">Esta seção explica tudo, passo a passo e sem pular nada, para quem vai <strong>usar, testar ou ajudar a construir</strong> o Chain Audit AI. Leia com calma antes de pagar: aqui você entende o que o sistema faz, quanto custa, como o pagamento é detectado, onde os créditos ficam guardados e quais são os limites do sistema.</p>
+
+        <div class="guide-block">
+          <h3><span class="guide-num">1</span> O que é o Chain Audit AI e o que ele audita</h3>
+          <p>O Chain Audit AI é uma ferramenta que <strong>revisa contratos inteligentes escritos em Solidity</strong> (a linguagem dos contratos usados em redes compatíveis com Ethereum/EVM) procurando falhas de segurança conhecidas.</p>
+          <p>Você cola o código do contrato (ou envia um arquivo <strong>.sol</strong>, ou usa um dos exemplos da página) e clica em analisar. Em poucos segundos, o sistema:</p>
+          <ul>
+            <li>roda <strong>16 regras de segurança</strong> sobre o código — por exemplo: reentrância, uso de <strong>tx.origin</strong>, <strong>delegatecall</strong> inseguro, <strong>selfdestruct</strong> sem proteção, mint sem limite de supply e preço vindo de oráculo manipulável;</li>
+            <li>gera um <strong>score de 0 a 100</strong> — quanto maior, melhor o estado do contrato;</li>
+            <li>mostra cada problema encontrado (o “achado”) com a <strong>linha exata do código</strong>, uma explicação do risco e <strong>como corrigir</strong>;</li>
+            <li>permite baixar o resultado como <strong>relatório em texto</strong> e como <strong>relatório em PDF</strong>, para guardar ou compartilhar.</li>
+          </ul>
+          <p>Resumindo: ele é uma <strong>primeira revisão automática</strong>, rápida, para você enxergar os problemas mais comuns antes de qualquer outra etapa.</p>
+        </div>
+
+        <div class="guide-block">
+          <h3><span class="guide-num">2</span> Quanto custa e o que o pagamento libera</h3>
+          <p>O sistema funciona por <strong>pacote de créditos</strong>. Não existe mensalidade e não existe pagamento por fora deste pacote:</p>
+          <div class="guide-table">
+            <div class="guide-cell"><b>US$ 100 em SOL</b><span>É o preço de um pacote. O pagamento é feito em SOL, a moeda da rede Solana (veja o passo 3).</span></div>
+            <div class="guide-cell"><b>5 auditorias</b><span>Cada pacote libera exatamente 5 auditorias de contratos. É isso que o pagamento compra — nada mais, nada menos.</span></div>
+          </div>
+          <p>Como os créditos são gastos:</p>
+          <ol>
+            <li>Você paga o pacote e recebe <strong>5 créditos</strong>. O contador de créditos fica visível no topo do editor.</li>
+            <li>Cada <strong>auditoria concluída gasta 1 crédito</strong>. Auditou um contrato, o saldo cai de 5 para 4, depois 3, e assim por diante. Reabrir a página ou ver um relatório antigo <strong>não</strong> gasta crédito — só uma nova análise concluída gasta.</li>
+            <li>Quando os 5 créditos acabam, o saldo fica em <strong>0</strong> e o sistema <strong>bloqueia o botão de analisar</strong>. Não é um erro: é o pacote que terminou.</li>
+            <li>Para voltar a auditar, é preciso comprar <strong>um novo pacote de US$ 100 em SOL</strong>, que libera mais 5 créditos. Não há recarga parcial nem crédito avulso.</li>
+          </ol>
+        </div>
+
+        <div class="guide-block">
+          <h3><span class="guide-num">3</span> Como pagar, passo a passo</h3>
+          <p>O pagamento é um envio comum de SOL, de carteira para carteira, <strong>na rede Solana</strong>. Siga exatamente nesta ordem:</p>
+          <ol>
+            <li>Olhe o painel de pagamento acima. Ele mostra <strong>quantos SOL valem US$ 100 neste momento</strong>. Esse valor é calculado na hora, usando o <strong>preço atual do SOL exibido na tela</strong> — como o preço do SOL muda o tempo todo, o valor em SOL de hoje pode ser diferente do de amanhã, mas o pacote é sempre o equivalente a US$ 100.</li>
+            <li>Abra sua carteira Solana (por exemplo, Phantom ou Solflare) ou a exchange onde você tem SOL.</li>
+            <li>Envie <strong>exatamente o valor em SOL mostrado na tela</strong> (ou mais — o sistema aceita a partir de US$ 100) para a carteira oficial abaixo. Você pode copiar o endereço pelo botão <strong>“Copiar carteira”</strong> do painel acima, para não digitar errado.</li>
+            <li>Confira duas coisas antes de confirmar o envio: o <strong>endereço</strong> e a <strong>rede</strong>. A rede tem que ser <strong>Solana</strong>. Envio feito em outra rede não chega nesta carteira e não é detectado pelo sistema.</li>
+            <li>Confirme o envio na sua carteira e pronto — a detecção é automática, como explica o próximo passo.</li>
+          </ol>
+          <div class="guide-wallet"><span>Carteira oficial para receber — rede Solana</span>3712ufeQC3AbwpphoTdAtxiQ4Jw2gSMHBCeDPTHXfW3G</div>
+          <div class="guide-alert warn"><strong>Atenção:</strong> confira o endereço caractere por caractere antes de enviar. Transação em blockchain <strong>não tem “desfazer”</strong>: SOL enviado para um endereço errado não volta.</div>
+        </div>
+
+        <div class="guide-block">
+          <h3><span class="guide-num">4</span> Como o sistema descobre que você pagou</h3>
+          <p>Você <strong>não precisa avisar ninguém</strong> e, no caminho normal, não precisa colar nada. Funciona assim:</p>
+          <ol>
+            <li>Com <strong>esta página aberta</strong>, o sistema fica <strong>monitorando a carteira oficial sozinho, a cada 20 segundos</strong>, consultando a rede Solana. No painel de pagamento você vê a mensagem “Monitorando sua carteira, aguardando pagamento...” e a hora da última verificação.</li>
+            <li>Quando um pagamento novo de pelo menos US$ 100 em SOL cai na carteira, o sistema confere na rede o <strong>destino</strong>, o <strong>valor</strong> e a <strong>confirmação</strong> da transação.</li>
+            <li>Se estiver tudo certo, ele mostra <strong>“Pagamento detectado, 5 auditorias liberadas”</strong> e soma os 5 créditos ao seu saldo na hora. Cada transação libera créditos <strong>uma única vez</strong> — a mesma transação não libera duas vezes.</li>
+          </ol>
+          <p><strong>E se não detectar sozinho?</strong> Use a verificação manual, que fica no painel de pagamento, logo abaixo dos passos:</p>
+          <ul>
+            <li>se você <strong>já tinha pago antes de abrir esta página</strong>;</li>
+            <li>se a página estava <strong>fechada</strong> na hora do pagamento;</li>
+            <li>ou se o monitoramento automático <strong>falhar</strong> em algum momento (a página avisa quando a verificação falha e continua tentando).</li>
+          </ul>
+          <p>Nesses casos: abra sua carteira ou o explorador da Solana, copie a <strong>assinatura da transação</strong> (também chamada de <em>tx signature</em> — é aquele código comprido que identifica o seu envio), cole no campo <strong>“Cole aqui a assinatura da transação”</strong> e clique em <strong>“Verificar pagamento”</strong>. O sistema faz a mesma conferência na rede e libera os 5 créditos se o pagamento for válido.</p>
+          <div class="guide-alert warn"><strong>Importante:</strong> o monitoramento automático só funciona <strong>enquanto a página estiver aberta</strong> naquele navegador. Fechou a página ou a aba, o monitoramento para — e volta quando você abrir a página de novo. Pagamento feito com a página fechada não se perde: ele é liberado pela verificação manual acima.</div>
+        </div>
+
+        <div class="guide-block">
+          <h3><span class="guide-num">5</span> Onde ficam guardados os seus créditos</h3>
+          <p>Este é o ponto que mais gera dúvida, então vamos deixar bem mastigado: <strong>os créditos e o histórico de auditorias ficam guardados somente naquele navegador, naquele aparelho</strong> (computador ou celular) onde o pagamento foi liberado. É o armazenamento local do próprio navegador.</p>
+          <p>Na prática, isso quer dizer:</p>
+          <ul>
+            <li><strong>Fechou a página e abriu de novo no mesmo navegador, no mesmo aparelho?</strong> Os créditos continuam lá. Pode fechar sem medo.</li>
+            <li><strong>Trocou de navegador</strong> (por exemplo, pagou no Chrome e abriu no Firefox ou no Safari)? Os créditos <strong>não vão junto</strong>. Naquele outro navegador, o saldo aparece zerado.</li>
+            <li><strong>Trocou de computador ou de celular?</strong> A mesma coisa: os créditos <strong>não acompanham você</strong>. Eles não estão ligados a uma conta, a um e-mail nem à sua carteira — estão ligados àquele navegador.</li>
+            <li><strong>Limpou os dados do navegador</strong> (histórico, cookies e dados de sites) ou desinstalou o navegador? Os créditos <strong>se perdem</strong>, porque era ali que eles estavam guardados.</li>
+            <li><strong>Abriu em aba anônima/privada?</strong> Evite pagar ou auditar em aba anônima: ao fechar a janela anônima, o navegador apaga os dados — e os créditos vão embora junto.</li>
+          </ul>
+          <div class="guide-alert bad"><strong>Regra de ouro:</strong> pagou e liberou os créditos? <strong>Use sempre o mesmo navegador e o mesmo aparelho</strong> até gastar as 5 auditorias, e não limpe os dados do navegador nesse meio-tempo.</div>
+        </div>
+
+        <div class="guide-block">
+          <h3><span class="guide-num">6</span> O que este sistema NÃO faz</h3>
+          <p>Para ninguém criar expectativa errada, aqui está o outro lado — o que o Chain Audit AI, nesta versão, <strong>não</strong> é e <strong>não</strong> faz:</p>
+          <ul>
+            <li><strong>Ele não é um servidor.</strong> Não existe um computador central rodando o sistema 24 horas, acompanhando pagamentos ou guardando dados de ninguém.</li>
+            <li><strong>Ele não guarda contas de usuários.</strong> Não há cadastro, login, senha nem recuperação de conta — e é por isso que os créditos ficam só no navegador, como explicado no passo 5.</li>
+            <li><strong>Ele não envia o código do seu contrato para nenhum servidor.</strong> A análise roda <strong>inteira no seu navegador</strong>, no seu aparelho. O código que você cola no editor não sai daí. (As únicas consultas externas são o preço do SOL e a conferência do pagamento na rede pública da Solana.)</li>
+            <li><strong>A análise é por padrões, não é uma auditoria completa.</strong> O sistema procura, no código, padrões conhecidos de falhas — as 16 regras. Isso encontra muita coisa importante, mas <strong>não substitui uma auditoria manual/formal</strong>, feita por um auditor humano, antes de mover valor real em um contrato. Trate o resultado como uma <strong>primeira triagem</strong>, não como um certificado de segurança.</li>
+            <li><strong>Ele não desfaz pagamentos.</strong> Veja o aviso de reembolso no passo 7.</li>
+          </ul>
+        </div>
+
+        <div class="guide-block">
+          <h3><span class="guide-num">7</span> Para quem quer testar ou contribuir — sem pagar de verdade</h3>
+          <p>Você <strong>não precisa pagar nada</strong> para conhecer o sistema e entender como ele funciona. Para testar sem gastar:</p>
+          <ol>
+            <li>Abra o editor de auditoria e use o menu de <strong>exemplos</strong>: tem um contrato vulnerável feito para teste, um token com falhas médias e um contrato seguro com boas práticas. Selecione um exemplo e veja o código carregado no editor.</li>
+            <li>Navegue pelo <strong>painel de pagamento</strong> com calma: veja o preço do SOL ao vivo, o valor em SOL do pacote, o endereço da carteira, a caixa de monitoramento automático e o campo de verificação manual. Só de olhar, você entende o fluxo inteiro de pagamento — <strong>sem enviar SOL nenhum</strong>.</li>
+            <li>Leia esta seção inteira: ela descreve exatamente o que aconteceria em cada etapa de um pagamento real.</li>
+          </ol>
+          <p>O que o teste gratuito <strong>não</strong> faz é concluir uma auditoria de verdade: rodar a análise consome 1 crédito, e crédito só entra com o pacote pago. Isso é de propósito — é assim que o sistema funciona para todo mundo.</p>
+          <div class="guide-alert bad"><strong>Pagamento real é pagamento de verdade:</strong> se você enviar SOL para a carteira oficial, a transação acontece na rede Solana de verdade e movimenta dinheiro real. O sistema <strong>não tem reembolso automático</strong> — ele não devolve SOL sozinho em nenhum caso. Só pague quando tiver certeza de que quer o pacote de 5 auditorias, confira o endereço e a rede (Solana) antes de confirmar, e lembre da regra do passo 5: os créditos ficam naquele navegador e naquele aparelho.</div>
+          <div class="guide-alert ok"><strong>Resumo de bolso:</strong> US$ 100 em SOL = 5 auditorias · cada análise concluída gasta 1 crédito · zerou, bloqueia até um novo pacote · pagamento é detectado sozinho com a página aberta (verificação a cada 20 segundos) ou pela assinatura da transação · créditos moram só naquele navegador e naquele aparelho · análise automática por padrões, no seu navegador, sem enviar seu código para servidor nenhum.</div>
+        </div>
+      </section>
+
+      <main class="workspace">
+        <section class="card" aria-label="Editor de código">
+          <div class="card-head">
+            <div><h2>Contrato Solidity</h2><p>Cole o código, envie um arquivo .sol ou use um exemplo.</p></div>
+          </div>
+          <div class="editor-tools" style="padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <input class="filename" id="filename" value="Vault.sol" aria-label="Nome do arquivo" />
+            <select id="sampleSelect" class="btn" aria-label="Exemplos de contrato">
+              <option value="">Exemplos…</option>
+              <option value="vulnerable">Vault vulnerável — para teste</option>
+              <option value="token">Token ERC-20 com falhas médias</option>
+              <option value="secure">Contrato seguro — boas práticas</option>
+            </select>
+            <label class="btn btn-sm" for="fileInput" style="cursor:pointer">Enviar .sol</label>
+            <input class="hidden-file" type="file" id="fileInput" accept=".sol,.txt" />
+            <button class="btn btn-sm btn-ghost" id="clearBtn" type="button">Limpar</button>
+          </div>
+          <div class="editor-wrap">
+            <div class="linenos" id="linenos" aria-hidden="true"><div>1</div></div>
+            <textarea id="code" spellcheck="false" aria-label="Código Solidity"></textarea>
+          </div>
+          <div class="progress" id="progress"><div class="progress-bar"><i id="progressBar"></i></div><p id="progressText">Iniciando análise…</p></div>
+          <div class="editor-foot">
+            <div class="meta"><span><b id="lineCount">0</b> linhas</span><span><b id="charCount">0</b> caracteres</span><span><b id="funcCount">0</b> funções</span></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn" id="copyBtn" type="button">Copiar relatório</button>
+              <button class="btn" id="downloadBtn" type="button">Baixar relatório</button>
+              <button class="btn" id="pdfBtn" type="button">Relatório PDF</button>
+              <button class="btn btn-primary" id="analyzeBtn" type="button">▶ Analisar contrato</button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="card score-card" aria-label="Pontuação de segurança">
+          <div class="score-top">
+            <div class="ring">
+              <svg width="112" height="112" viewBox="0 0 112 112">
+                <circle cx="56" cy="56" r="48" fill="none" stroke="var(--surface3)" stroke-width="10"/>
+                <circle id="ringFg" cx="56" cy="56" r="48" fill="none" stroke="var(--info)" stroke-width="10" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
+              </svg>
+              <div class="ring-center"><b id="scoreValue">—</b><span>Score</span></div>
+            </div>
+            <div class="score-info">
+              <h3 id="scoreTitle">Nenhuma análise ainda</h3>
+              <p id="scoreDesc">Rode a análise para gerar a pontuação e a lista completa de achados do contrato.</p>
+              <span class="badge idle" id="riskBadge">Aguardando análise</span>
+            </div>
+          </div>
+          <div class="sev-list" id="sevList">
+            <div class="sev-row"><label><span class="sdot" style="background:var(--critical)"></span>Crítico</label><div class="bar"><i id="bar-critical" style="background:var(--critical);width:0%"></i></div><output id="count-critical">0</output></div>
+            <div class="sev-row"><label><span class="sdot" style="background:var(--high)"></span>Alto</label><div class="bar"><i id="bar-high" style="background:var(--high);width:0%"></i></div><output id="count-high">0</output></div>
+            <div class="sev-row"><label><span class="sdot" style="background:var(--medium)"></span>Médio</label><div class="bar"><i id="bar-medium" style="background:var(--medium);width:0%"></i></div><output id="count-medium">0</output></div>
+            <div class="sev-row"><label><span class="sdot" style="background:var(--low)"></span>Baixo</label><div class="bar"><i id="bar-low" style="background:var(--low);width:0%"></i></div><output id="count-low">0</output></div>
+            <div class="sev-row"><label><span class="sdot" style="background:var(--info)"></span>Info</label><div class="bar"><i id="bar-info" style="background:var(--info);width:0%"></i></div><output id="count-info">0</output></div>
+          </div>
+          <div class="kv">
+            <div><b id="kvFindings">0</b><span>achados no total</span></div>
+            <div><b id="kvChecks">0 / 16</b><span>verificações aprovadas</span></div>
+          </div>
+        </aside>
+      </main>
+
+      <div class="section-head" id="findingsHead">
+        <div><h2>Resultado da auditoria</h2><p id="findingsSub">Os achados aparecem aqui, ordenados da maior para a menor severidade.</p></div>
+        <div class="filters" id="filters">
+          <button class="chip active" data-filter="all" type="button">Todos</button>
+          <button class="chip" data-filter="critical" type="button">Crítico</button>
+          <button class="chip" data-filter="high" type="button">Alto</button>
+          <button class="chip" data-filter="medium" type="button">Médio</button>
+          <button class="chip" data-filter="low" type="button">Baixo</button>
+          <button class="chip" data-filter="info" type="button">Info</button>
+        </div>
+      </div>
+      <section class="findings" id="findings">
+        <div class="empty" id="emptyState">
+          <h3>Pronto para auditar</h3>
+          <p>Use o exemplo “Vault vulnerável” para ver a auditoria funcionando na prática, ou cole o seu próprio contrato e clique em <strong>Analisar contrato</strong>.</p>
+        </div>
+      </section>
+
+      <div class="section-head"><div><h2>Verificações realizadas</h2><p>Cada regra abaixo é executada em toda análise.</p></div></div>
+      <section class="checks" id="checksGrid"></section>
+
+      <footer>
+        <span>Chain Audit AI v1.0 — Auditoria estática de contratos Solidity / EVM</span>
+        <span>Análise feita no navegador · Nenhum código é enviado para servidor</span>
+      </footer>
+    </section>
+
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

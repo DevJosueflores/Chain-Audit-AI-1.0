@@ -1,0 +1,22 @@
+# Baixar e instalar no computador
+
+## Windows — programa com instalador .exe
+
+1. Abra a aba **Actions** do repositório, execução **Build Windows installer**.
+2. Baixe o artefato **ChainAuditAI-Windows-Setup** (.zip).
+3. Abra o .zip, rode o `.exe` e siga o instalador normal do Windows.
+4. Atalhos no Menu Iniciar e na Área de Trabalho.
+
+Para compilar: veja `windows-app/README.md`.
+
+## Linux — instalar pelo terminal
+
+```bash
+bash desktop/install-linux.sh
+```
+
+Depois abra o **Chain Audit AI** pelo menu de aplicativos.
+
+## iPhone e Android — versão mobile
+
+É a mesma versão web, em `mobile/`: no iPhone, abra no Safari e toque em Compartilhar → Adicionar à Tela de Início; no Android, abra no Chrome e toque no menu → Adicionar à tela inicial.

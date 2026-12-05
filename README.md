@@ -39,8 +39,63 @@ Você pode colar seu próprio contrato Solidity, enviar um arquivo `.sol` ou usa
 │   └── style.css       # Todos os estilos
 ├── js/
 │   └── app.js          # Motor de auditoria e interface
+├── mobile/             # Versão mobile (mesma página, adaptada para celular)
+│   ├── index.html
+│   ├── css/style.css
+│   └── js/app.js
+├── desktop/            # Versões para instalar no computador
+│   ├── README.md
+│   ├── install-linux.sh
+│   └── windows-app/    # App Electron — instalador .exe para Windows
 └── README.md
 ```
+
+
+## 💳 Como funciona o pagamento e os créditos — explicado passo a passo
+
+Leia com calma. É assim que o sistema funciona, sem surpresa.
+
+### 1. O que o sistema audita
+Contratos em Solidity. O motor verifica 16 regras, dá um score de 0 a 100, mostra cada achado com a linha exata, o trecho do código e como corrigir, e gera relatório em texto e em PDF.
+
+### 2. Quanto custa e o que libera
+**US$ 100 em SOL por pacote, que libera 5 auditorias.** Cada auditoria concluída gasta 1 crédito. Quando os 5 créditos acabam, o sistema bloqueia o botão Analisar e só libera de novo com um novo pagamento de US$ 100 em SOL.
+
+### 3. Como pagar
+Envie US$ 100 em SOL, na rede Solana, para a carteira:
+
+**`3712ufeQC3AbwpphoTdAtxiQ4Jw2gSMHBCeDPTHXfW3G`**
+
+O valor em SOL é calculado na tela pelo preço atual do SOL.
+
+### 4. Como o sistema detecta o pagamento
+Com a página aberta, o sistema monitora essa carteira sozinho a cada 20 segundos. Quando detecta uma nova transação de pelo menos US$ 100 em SOL, libera as 5 auditorias automaticamente e mostra "Pagamento detectado, 5 auditorias liberadas".
+
+Se você já pagou antes de abrir a página, ou se o monitoramento falhar, cole a assinatura da transação no campo manual e clique em verificar.
+
+### 5. Onde ficam os créditos — leia com atenção
+Os créditos e o histórico ficam guardados **só naquele navegador, naquele computador ou celular**.
+
+- Fechou a página e abriu de novo no mesmo navegador? Os créditos continuam lá.
+- Trocou de navegador, de computador ou de celular? Os créditos **não vão junto**.
+- Limpou os dados do navegador? Os créditos **se perdem**.
+
+Não há conta de usuário nem servidor guardando seus créditos.
+
+### 6. O que o sistema não faz
+- Não é um servidor e não guarda contas de usuários.
+- Não envia o código do seu contrato para nenhum servidor: a análise roda no seu navegador.
+- A análise é por padrões e não substitui uma auditoria manual/formal antes de mover valor real.
+- Pagamento real em SOL não tem reembolso automático pelo sistema.
+
+### 7. Para testar ou contribuir
+Use as 3 amostras de contrato no editor para ver a auditoria funcionando e observe o fluxo de pagamento na tela. Não envie SOL de verdade só para testar, porque pagamento real é de verdade.
+
+## 💻 Baixar e instalar no computador
+
+- **Windows:** programa com instalador .exe — veja `desktop/README.md` e `desktop/windows-app/README.md`. Baixe o artefato **ChainAuditAI-Windows-Setup** na aba Actions, execução **Build Windows installer**.
+- **Linux:** instale pelo terminal com `bash desktop/install-linux.sh` — veja `desktop/README.md`.
+- **Celular:** versão mobile em `mobile/` — iPhone no Safari, Android no Chrome, adicione à tela inicial.
 
 ## 📚 Modos de auditoria
 

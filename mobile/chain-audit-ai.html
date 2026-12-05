@@ -235,6 +235,112 @@
         <p class="pay-note">Transparência — como o monitoramento funciona: ele é feito <strong style="color:var(--muted)">no seu navegador, enquanto esta página estiver aberta</strong>, consultando o RPC público da Solana (api.mainnet-beta.solana.com) a cada 20 segundos. Se você fechar a página ou a aba, o monitoramento para — ele volta ao reabrir a página, e pagamentos feitos com a página fechada podem ser liberados pela verificação manual acima. Não há servidor acompanhando sua carteira 24 horas. A verificação confere destino, valor e confirmação da transação, e cada assinatura libera créditos uma única vez. Os créditos e o histórico ficam salvos apenas neste navegador/dispositivo (armazenamento local) — trocar de aparelho/navegador não transfere os créditos, e limpar os dados do navegador apaga os créditos. Para um controle de pagamentos à prova de fraude em produção, seria necessário um servidor próprio validando as transações.</p>
       </section>
 
+      <!-- ===== Guia completo: pagamento e créditos ===== -->
+      <section class="guide-panel" id="guidePanel" aria-label="Como funciona o pagamento e os créditos">
+        <h2>Como funciona o pagamento e os créditos</h2>
+        <p class="guide-intro">Esta seção explica tudo, passo a passo e sem pular nada, para quem vai <strong>usar, testar ou ajudar a construir</strong> o Chain Audit AI. Leia com calma antes de pagar: aqui você entende o que o sistema faz, quanto custa, como o pagamento é detectado, onde os créditos ficam guardados e quais são os limites do sistema.</p>
+
+        <div class="guide-block">
+          <h3><span class="guide-num">1</span> O que é o Chain Audit AI e o que ele audita</h3>
+          <p>O Chain Audit AI é uma ferramenta que <strong>revisa contratos inteligentes escritos em Solidity</strong> (a linguagem dos contratos usados em redes compatíveis com Ethereum/EVM) procurando falhas de segurança conhecidas.</p>
+          <p>Você cola o código do contrato (ou envia um arquivo <strong>.sol</strong>, ou usa um dos exemplos da página) e clica em analisar. Em poucos segundos, o sistema:</p>
+          <ul>
+            <li>roda <strong>16 regras de segurança</strong> sobre o código — por exemplo: reentrância, uso de <strong>tx.origin</strong>, <strong>delegatecall</strong> inseguro, <strong>selfdestruct</strong> sem proteção, mint sem limite de supply e preço vindo de oráculo manipulável;</li>
+            <li>gera um <strong>score de 0 a 100</strong> — quanto maior, melhor o estado do contrato;</li>
+            <li>mostra cada problema encontrado (o “achado”) com a <strong>linha exata do código</strong>, uma explicação do risco e <strong>como corrigir</strong>;</li>
+            <li>permite baixar o resultado como <strong>relatório em texto</strong> e como <strong>relatório em PDF</strong>, para guardar ou compartilhar.</li>
+          </ul>
+          <p>Resumindo: ele é uma <strong>primeira revisão automática</strong>, rápida, para você enxergar os problemas mais comuns antes de qualquer outra etapa.</p>
+        </div>
+
+        <div class="guide-block">
+          <h3><span class="guide-num">2</span> Quanto custa e o que o pagamento libera</h3>
+          <p>O sistema funciona por <strong>pacote de créditos</strong>. Não existe mensalidade e não existe pagamento por fora deste pacote:</p>
+          <div class="guide-table">
+            <div class="guide-cell"><b>US$ 100 em SOL</b><span>É o preço de um pacote. O pagamento é feito em SOL, a moeda da rede Solana (veja o passo 3).</span></div>
+            <div class="guide-cell"><b>5 auditorias</b><span>Cada pacote libera exatamente 5 auditorias de contratos. É isso que o pagamento compra — nada mais, nada menos.</span></div>
+          </div>
+          <p>Como os créditos são gastos:</p>
+          <ol>
+            <li>Você paga o pacote e recebe <strong>5 créditos</strong>. O contador de créditos fica visível no topo do editor.</li>
+            <li>Cada <strong>auditoria concluída gasta 1 crédito</strong>. Auditou um contrato, o saldo cai de 5 para 4, depois 3, e assim por diante. Reabrir a página ou ver um relatório antigo <strong>não</strong> gasta crédito — só uma nova análise concluída gasta.</li>
+            <li>Quando os 5 créditos acabam, o saldo fica em <strong>0</strong> e o sistema <strong>bloqueia o botão de analisar</strong>. Não é um erro: é o pacote que terminou.</li>
+            <li>Para voltar a auditar, é preciso comprar <strong>um novo pacote de US$ 100 em SOL</strong>, que libera mais 5 créditos. Não há recarga parcial nem crédito avulso.</li>
+          </ol>
+        </div>
+
+        <div class="guide-block">
+          <h3><span class="guide-num">3</span> Como pagar, passo a passo</h3>
+          <p>O pagamento é um envio comum de SOL, de carteira para carteira, <strong>na rede Solana</strong>. Siga exatamente nesta ordem:</p>
+          <ol>
+            <li>Olhe o painel de pagamento acima. Ele mostra <strong>quantos SOL valem US$ 100 neste momento</strong>. Esse valor é calculado na hora, usando o <strong>preço atual do SOL exibido na tela</strong> — como o preço do SOL muda o tempo todo, o valor em SOL de hoje pode ser diferente do de amanhã, mas o pacote é sempre o equivalente a US$ 100.</li>
+            <li>Abra sua carteira Solana (por exemplo, Phantom ou Solflare) ou a exchange onde você tem SOL.</li>
+            <li>Envie <strong>exatamente o valor em SOL mostrado na tela</strong> (ou mais — o sistema aceita a partir de US$ 100) para a carteira oficial abaixo. Você pode copiar o endereço pelo botão <strong>“Copiar carteira”</strong> do painel acima, para não digitar errado.</li>
+            <li>Confira duas coisas antes de confirmar o envio: o <strong>endereço</strong> e a <strong>rede</strong>. A rede tem que ser <strong>Solana</strong>. Envio feito em outra rede não chega nesta carteira e não é detectado pelo sistema.</li>
+            <li>Confirme o envio na sua carteira e pronto — a detecção é automática, como explica o próximo passo.</li>
+          </ol>
+          <div class="guide-wallet"><span>Carteira oficial para receber — rede Solana</span>3712ufeQC3AbwpphoTdAtxiQ4Jw2gSMHBCeDPTHXfW3G</div>
+          <div class="guide-alert warn"><strong>Atenção:</strong> confira o endereço caractere por caractere antes de enviar. Transação em blockchain <strong>não tem “desfazer”</strong>: SOL enviado para um endereço errado não volta.</div>
+        </div>
+
+        <div class="guide-block">
+          <h3><span class="guide-num">4</span> Como o sistema descobre que você pagou</h3>
+          <p>Você <strong>não precisa avisar ninguém</strong> e, no caminho normal, não precisa colar nada. Funciona assim:</p>
+          <ol>
+            <li>Com <strong>esta página aberta</strong>, o sistema fica <strong>monitorando a carteira oficial sozinho, a cada 20 segundos</strong>, consultando a rede Solana. No painel de pagamento você vê a mensagem “Monitorando sua carteira, aguardando pagamento...” e a hora da última verificação.</li>
+            <li>Quando um pagamento novo de pelo menos US$ 100 em SOL cai na carteira, o sistema confere na rede o <strong>destino</strong>, o <strong>valor</strong> e a <strong>confirmação</strong> da transação.</li>
+            <li>Se estiver tudo certo, ele mostra <strong>“Pagamento detectado, 5 auditorias liberadas”</strong> e soma os 5 créditos ao seu saldo na hora. Cada transação libera créditos <strong>uma única vez</strong> — a mesma transação não libera duas vezes.</li>
+          </ol>
+          <p><strong>E se não detectar sozinho?</strong> Use a verificação manual, que fica no painel de pagamento, logo abaixo dos passos:</p>
+          <ul>
+            <li>se você <strong>já tinha pago antes de abrir esta página</strong>;</li>
+            <li>se a página estava <strong>fechada</strong> na hora do pagamento;</li>
+            <li>ou se o monitoramento automático <strong>falhar</strong> em algum momento (a página avisa quando a verificação falha e continua tentando).</li>
+          </ul>
+          <p>Nesses casos: abra sua carteira ou o explorador da Solana, copie a <strong>assinatura da transação</strong> (também chamada de <em>tx signature</em> — é aquele código comprido que identifica o seu envio), cole no campo <strong>“Cole aqui a assinatura da transação”</strong> e clique em <strong>“Verificar pagamento”</strong>. O sistema faz a mesma conferência na rede e libera os 5 créditos se o pagamento for válido.</p>
+          <div class="guide-alert warn"><strong>Importante:</strong> o monitoramento automático só funciona <strong>enquanto a página estiver aberta</strong> naquele navegador. Fechou a página ou a aba, o monitoramento para — e volta quando você abrir a página de novo. Pagamento feito com a página fechada não se perde: ele é liberado pela verificação manual acima.</div>
+        </div>
+
+        <div class="guide-block">
+          <h3><span class="guide-num">5</span> Onde ficam guardados os seus créditos</h3>
+          <p>Este é o ponto que mais gera dúvida, então vamos deixar bem mastigado: <strong>os créditos e o histórico de auditorias ficam guardados somente naquele navegador, naquele aparelho</strong> (computador ou celular) onde o pagamento foi liberado. É o armazenamento local do próprio navegador.</p>
+          <p>Na prática, isso quer dizer:</p>
+          <ul>
+            <li><strong>Fechou a página e abriu de novo no mesmo navegador, no mesmo aparelho?</strong> Os créditos continuam lá. Pode fechar sem medo.</li>
+            <li><strong>Trocou de navegador</strong> (por exemplo, pagou no Chrome e abriu no Firefox ou no Safari)? Os créditos <strong>não vão junto</strong>. Naquele outro navegador, o saldo aparece zerado.</li>
+            <li><strong>Trocou de computador ou de celular?</strong> A mesma coisa: os créditos <strong>não acompanham você</strong>. Eles não estão ligados a uma conta, a um e-mail nem à sua carteira — estão ligados àquele navegador.</li>
+            <li><strong>Limpou os dados do navegador</strong> (histórico, cookies e dados de sites) ou desinstalou o navegador? Os créditos <strong>se perdem</strong>, porque era ali que eles estavam guardados.</li>
+            <li><strong>Abriu em aba anônima/privada?</strong> Evite pagar ou auditar em aba anônima: ao fechar a janela anônima, o navegador apaga os dados — e os créditos vão embora junto.</li>
+          </ul>
+          <div class="guide-alert bad"><strong>Regra de ouro:</strong> pagou e liberou os créditos? <strong>Use sempre o mesmo navegador e o mesmo aparelho</strong> até gastar as 5 auditorias, e não limpe os dados do navegador nesse meio-tempo.</div>
+        </div>
+
+        <div class="guide-block">
+          <h3><span class="guide-num">6</span> O que este sistema NÃO faz</h3>
+          <p>Para ninguém criar expectativa errada, aqui está o outro lado — o que o Chain Audit AI, nesta versão, <strong>não</strong> é e <strong>não</strong> faz:</p>
+          <ul>
+            <li><strong>Ele não é um servidor.</strong> Não existe um computador central rodando o sistema 24 horas, acompanhando pagamentos ou guardando dados de ninguém.</li>
+            <li><strong>Ele não guarda contas de usuários.</strong> Não há cadastro, login, senha nem recuperação de conta — e é por isso que os créditos ficam só no navegador, como explicado no passo 5.</li>
+            <li><strong>Ele não envia o código do seu contrato para nenhum servidor.</strong> A análise roda <strong>inteira no seu navegador</strong>, no seu aparelho. O código que você cola no editor não sai daí. (As únicas consultas externas são o preço do SOL e a conferência do pagamento na rede pública da Solana.)</li>
+            <li><strong>A análise é por padrões, não é uma auditoria completa.</strong> O sistema procura, no código, padrões conhecidos de falhas — as 16 regras. Isso encontra muita coisa importante, mas <strong>não substitui uma auditoria manual/formal</strong>, feita por um auditor humano, antes de mover valor real em um contrato. Trate o resultado como uma <strong>primeira triagem</strong>, não como um certificado de segurança.</li>
+            <li><strong>Ele não desfaz pagamentos.</strong> Veja o aviso de reembolso no passo 7.</li>
+          </ul>
+        </div>
+
+        <div class="guide-block">
+          <h3><span class="guide-num">7</span> Para quem quer testar ou contribuir — sem pagar de verdade</h3>
+          <p>Você <strong>não precisa pagar nada</strong> para conhecer o sistema e entender como ele funciona. Para testar sem gastar:</p>
+          <ol>
+            <li>Abra o editor de auditoria e use o menu de <strong>exemplos</strong>: tem um contrato vulnerável feito para teste, um token com falhas médias e um contrato seguro com boas práticas. Selecione um exemplo e veja o código carregado no editor.</li>
+            <li>Navegue pelo <strong>painel de pagamento</strong> com calma: veja o preço do SOL ao vivo, o valor em SOL do pacote, o endereço da carteira, a caixa de monitoramento automático e o campo de verificação manual. Só de olhar, você entende o fluxo inteiro de pagamento — <strong>sem enviar SOL nenhum</strong>.</li>
+            <li>Leia esta seção inteira: ela descreve exatamente o que aconteceria em cada etapa de um pagamento real.</li>
+          </ol>
+          <p>O que o teste gratuito <strong>não</strong> faz é concluir uma auditoria de verdade: rodar a análise consome 1 crédito, e crédito só entra com o pacote pago. Isso é de propósito — é assim que o sistema funciona para todo mundo.</p>
+          <div class="guide-alert bad"><strong>Pagamento real é pagamento de verdade:</strong> se você enviar SOL para a carteira oficial, a transação acontece na rede Solana de verdade e movimenta dinheiro real. O sistema <strong>não tem reembolso automático</strong> — ele não devolve SOL sozinho em nenhum caso. Só pague quando tiver certeza de que quer o pacote de 5 auditorias, confira o endereço e a rede (Solana) antes de confirmar, e lembre da regra do passo 5: os créditos ficam naquele navegador e naquele aparelho.</div>
+          <div class="guide-alert ok"><strong>Resumo de bolso:</strong> US$ 100 em SOL = 5 auditorias · cada análise concluída gasta 1 crédito · zerou, bloqueia até um novo pacote · pagamento é detectado sozinho com a página aberta (verificação a cada 20 segundos) ou pela assinatura da transação · créditos moram só naquele navegador e naquele aparelho · análise automática por padrões, no seu navegador, sem enviar seu código para servidor nenhum.</div>
+        </div>
+      </section>
+
       <main class="workspace">
         <section class="card" aria-label="Editor de código">
           <div class="card-head">

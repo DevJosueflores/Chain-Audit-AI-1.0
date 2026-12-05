@@ -1,0 +1,32 @@
+{
+  "name": "chain-audit-ai",
+  "version": "1.0.0",
+  "description": "Chain Audit AI — auditoria de contratos Solidity no navegador",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.chainauditai.app",
+    "productName": "Chain Audit AI",
+    "files": [
+      "main.js",
+      "app/**/*"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Chain Audit AI"
+    }
+  }
+}
