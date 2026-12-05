@@ -157,7 +157,7 @@ function runRules(code){
 
   var sdHits = findLines(code,/selfdestruct|suicide\s*\(/g);
   if(sdHits.length && !has(code,/onlyOwner/)) add("critical","selfdestruct","selfdestruct sem controle de acesso","Qualquer pessoa pode destruir o contrato e forçar o envio do saldo para outro endereço, travando o sistema e os fundos ligados a ele.","Remova o selfdestruct ou proteja a função com onlyOwner e, idealmente, um timelock.", sdHits);
-  else if(sdHits.length) add("medium","selfdestruct","Uso de selfdestruct","Mesmo protegido, selfdestruct é irreversível e teve o comportamento alterado no Ethereum (EIP-6780). Avalie se ele é realmente necessário.","Prefira pausar o contrato e migrar os fundos em vez de destruí-lo.", sdHits);
+  else if(sdHits.length) add("medium","selfdestruct","Uso de selfdestruct","Mesmo protegido, selfdestruct é irreversível e teve o comportamento alterado em atualizações recentes do protocolo (EIP-6780). Avalie se ele é realmente necessário.","Prefira pausar o contrato e migrar os fundos em vez de destruí-lo.", sdHits);
 
   var unchecked=[];
   ls.forEach(function(l,i){ if(/\.call\s*\{|\.call\s*\(/.test(l) && !/require\s*\(/.test(l)){
@@ -297,7 +297,6 @@ function renderScore(){
   $("findingsSub").textContent = "Análise de "+$("filename").value+" concluída · "+total+" achado(s) · Score "+score+"/100";
 }
 
-function networkName(){ var s=$("networkSelect"); return s ? s.value : "Ethereum"; }
 var RECOMMENDATIONS=[
   "Corrija primeiro todos os achados críticos e altos e rode a auditoria novamente antes de qualquer deploy.",
   "Use bibliotecas auditadas (OpenZeppelin) para tokens, controle de acesso e proteção contra reentrância.",
@@ -320,7 +319,6 @@ function buildReportText(){
   var out=[];
   out.push("CHAIN AUDIT AI — RELATÓRIO DE AUDITORIA");
   out.push("Contrato: "+$("filename").value);
-  out.push("Rede: "+networkName());
   out.push("Data: "+new Date().toLocaleString("pt-BR"));
   out.push("Score de segurança: "+lastReport.score+"/100");
   out.push("Total de achados: "+lastReport.findings.length+" (Crítico: "+counts.critical+" · Alto: "+counts.high+" · Médio: "+counts.medium+" · Baixo: "+counts.low+" · Info: "+counts.info+")");
@@ -498,7 +496,7 @@ function downloadPDF(){
   doc.text("Análise automática de segurança · Solidity / EVM · "+CHECKS_DEF.length+" verificações", M, 96);
   y=152;
   para("Contrato: "+$("filename").value, 13, "bold", [20,20,22], 2);
-  para("Rede: "+(lastReport.network||networkName())+"   ·   Data da auditoria: "+new Date().toLocaleString("pt-BR"), 11, "normal", [90,90,98], 8);
+  para("Data da auditoria: "+new Date().toLocaleString("pt-BR"), 11, "normal", [90,90,98], 8);
   /* Score */
   var scoreColor = lastReport.score>=85 ? [34,160,80] : lastReport.score>=60 ? [217,140,10] : [213,40,40];
   ensure(64);
@@ -533,7 +531,7 @@ function downloadPDF(){
     doc.text("Chain Audit AI — Relatório gerado em "+new Date().toLocaleDateString("pt-BR")+" · Página "+p+" de "+pages, M, H-22);
   }
   doc.save("chain-audit-ai-"+$("filename").value.replace(/\.sol$/i,"")+"-relatorio.pdf");
-  showToast("PDF gerado: score "+lastReport.score+"/100, "+lastReport.findings.length+" achado(s), rede "+(lastReport.network||networkName())+".");
+  showToast("PDF gerado: score "+lastReport.score+"/100, "+lastReport.findings.length+" achado(s).");
 }
 $("pdfBtn").addEventListener("click", downloadPDF);
 
@@ -563,12 +561,12 @@ function analyze(){
   setTimeout(function(){
     clearInterval(timer); bar.style.width="100%";
     var findings=runRules($("code").value);
-    lastReport={findings:findings, score:computeScore(findings), network:networkName()};
+    lastReport={findings:findings, score:computeScore(findings)};
     creditsState.credits=Math.max(0, creditsState.credits-1);
     saveCredits();
     updateCreditsUI();
     var now=new Date();
-    window.__sessionAudits.push({filename:$("filename").value||"Contrato.sol", score:lastReport.score, findings:findings, network:networkName(), when:now.toLocaleString("pt-BR"), whenShort:now.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})});
+    window.__sessionAudits.push({filename:$("filename").value||"Contrato.sol", score:lastReport.score, findings:findings, when:now.toLocaleString("pt-BR"), whenShort:now.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})});
     saveHistory();
     if(typeof updateDashboard==="function") updateDashboard();
     renderScore(); renderFindings(); renderChecks(findings);
