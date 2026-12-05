@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -100,7 +101,7 @@
       <article class="empty-hero" id="emptyHero">
         <div class="eh-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 11.5 2.2 2.2L15.5 9"/></svg></div>
         <h2>Ainda não há auditorias</h2>
-        <p>Você ainda não auditou nenhum contrato. Cole um contrato Solidity, envie um arquivo .sol ou use um dos exemplos no editor para fazer a primeira auditoria de verdade. Score, riscos e histórico só aparecem aqui depois disso.</p>
+        <p>Você ainda não auditou nenhum contrato. No editor, confirme seu pacote de créditos (US$ 100 em SOL = 5 auditorias), cole um contrato Solidity, envie um arquivo .sol ou use um dos exemplos para fazer a primeira auditoria de verdade. Score, riscos e histórico só aparecem aqui depois disso.</p>
         <button class="btn-red" type="button" data-goto="audits">Run New Audit →</button>
       </article>
 
@@ -177,10 +178,51 @@
       <div class="audit-head">
         <div>
           <h1>Auditoria de contrato</h1>
-          <p>Cole o código Solidity, envie um arquivo .sol ou use um exemplo. O motor verifica 14 regras de segurança e devolve score de 0 a 100, com a linha exata de cada achado e como corrigir.</p>
+          <p>Cole o código Solidity, envie um arquivo .sol ou use um exemplo. O motor verifica 16 regras de segurança e devolve score de 0 a 100, com a linha exata de cada achado e como corrigir. Cada auditoria consome 1 crédito — o pacote de US$ 100 em SOL libera 5.</p>
         </div>
         <button class="btn" type="button" data-goto="dashboard">← Voltar ao Dashboard</button>
       </div>
+
+      <!-- ===== Créditos ===== -->
+      <div class="credits-bar" role="status">
+        <div><span class="c-num" id="creditsNum">0</span></div>
+        <div class="c-label"><b style="color:var(--ink)">créditos de auditoria restantes</b><br>Pacote: US$ 100 em SOL = 5 auditorias. Os créditos ficam salvos neste navegador/dispositivo.</div>
+        <div class="credits-dots" id="creditsDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+
+      <!-- ===== Pagamento em SOL ===== -->
+      <section class="pay-panel" id="payPanel" aria-label="Pagamento em SOL">
+        <h2>Pagamento em SOL — US$ 100 por 5 auditorias</h2>
+        <p class="pay-sub">Envie o valor em SOL (Solana) para a carteira abaixo. Depois de pagar, cole a assinatura da transação (tx signature) e clique em verificar: a página confere a transação direto na rede Solana, via RPC público, e libera os 5 créditos na hora.</p>
+        <div class="pay-grid">
+          <div class="pay-box">
+            <label>Valor a enviar</label>
+            <b id="solAmount">— SOL</b>
+            <p>Equivalente a US$ 100,00. Preço do SOL: <span id="solPriceLabel">buscando preço atual…</span></p>
+            <p id="solPriceNote">Se o preço ao vivo não carregar, confira o valor em SOL na sua carteira/exchange antes de enviar — a verificação usa o preço exibido aqui.</p>
+          </div>
+          <div class="pay-box">
+            <label>Carteira para receber (Solana)</label>
+            <div class="mono" id="walletAddr">3712ufeQC3AbwpphoTdAtxiQ4Jw2gSMHBCeDPTHXfW3G</div>
+            <div class="pay-row" style="margin-top:10px">
+              <button class="btn btn-sm" type="button" id="copyWalletBtn">Copiar carteira</button>
+              <button class="btn btn-sm btn-ghost" type="button" id="refreshPriceBtn">Atualizar preço do SOL</button>
+            </div>
+          </div>
+        </div>
+        <ol class="pay-steps">
+          <li>Abra sua carteira Solana (Phantom, Solflare ou outra) ou uma exchange que envie para a rede Solana.</li>
+          <li>Envie o valor em SOL acima para a carteira indicada, <strong style="color:var(--ink)">na rede Solana</strong>. Envio em outra rede não é detectado.</li>
+          <li>Após a confirmação, copie a <strong style="color:var(--ink)">assinatura da transação</strong> (tx signature) no explorador da sua carteira.</li>
+          <li>Cole a assinatura no campo abaixo e clique em <strong style="color:var(--ink)">Verificar pagamento</strong>.</li>
+        </ol>
+        <div class="pay-row">
+          <input id="txInput" type="text" placeholder="Cole aqui a assinatura da transação (tx signature)" aria-label="Assinatura da transação Solana" autocomplete="off" spellcheck="false" />
+          <button class="btn btn-primary" type="button" id="verifyPayBtn">Verificar pagamento</button>
+        </div>
+        <div class="pay-status" id="payStatus" role="status"></div>
+        <p class="pay-note">Transparência: a verificação é feita no seu navegador, via RPC público da Solana (api.mainnet-beta.solana.com), conferindo destino, valor e confirmação da transação. Cada assinatura libera créditos uma única vez. Os créditos e o histórico ficam salvos apenas neste navegador/dispositivo (armazenamento local) — limpar os dados do navegador apaga os créditos. Para um controle de pagamentos à prova de fraude em produção, seria necessário um servidor próprio validando as transações.</p>
+      </section>
 
       <main class="workspace">
         <section class="card" aria-label="Editor de código">
@@ -189,6 +231,13 @@
           </div>
           <div class="editor-tools" style="padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <input class="filename" id="filename" value="Vault.sol" aria-label="Nome do arquivo" />
+            <select id="networkSelect" class="btn" aria-label="Rede do contrato">
+              <option value="Ethereum">Rede: Ethereum</option>
+              <option value="BSC">Rede: BSC</option>
+              <option value="Polygon">Rede: Polygon</option>
+              <option value="Avalanche">Rede: Avalanche</option>
+              <option value="Arbitrum">Rede: Arbitrum</option>
+            </select>
             <select id="sampleSelect" class="btn" aria-label="Exemplos de contrato">
               <option value="">Exemplos…</option>
               <option value="vulnerable">Vault vulnerável — para teste</option>
@@ -209,6 +258,7 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button class="btn" id="copyBtn" type="button">Copiar relatório</button>
               <button class="btn" id="downloadBtn" type="button">Baixar relatório</button>
+              <button class="btn" id="pdfBtn" type="button">Relatório PDF</button>
               <button class="btn btn-primary" id="analyzeBtn" type="button">▶ Analisar contrato</button>
             </div>
           </div>
@@ -238,7 +288,7 @@
           </div>
           <div class="kv">
             <div><b id="kvFindings">0</b><span>achados no total</span></div>
-            <div><b id="kvChecks">0 / 14</b><span>verificações aprovadas</span></div>
+            <div><b id="kvChecks">0 / 16</b><span>verificações aprovadas</span></div>
           </div>
         </aside>
       </main>
