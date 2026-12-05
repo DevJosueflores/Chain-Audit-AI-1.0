@@ -1,5 +1,40 @@
 /* Chain Audit AI — JavaScript */
 
+/* ===== View switching ===== */
+function showView(name){
+  var dash = name === "dashboard";
+  document.getElementById("view-dashboard").hidden = !dash;
+  document.getElementById("view-audit").hidden = dash;
+  var navs = document.querySelectorAll(".nav button");
+  navs.forEach(function(b){
+    var key = b.getAttribute("data-nav");
+    b.classList.toggle("active", dash ? key === "dashboard" : key === "audits");
+  });
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.querySelectorAll("[data-goto]").forEach(function(el){
+  el.addEventListener("click", function(){ showView(el.getAttribute("data-goto")); });
+});
+document.querySelectorAll(".nav button").forEach(function(b){
+  b.addEventListener("click", function(){
+    var key = b.getAttribute("data-nav");
+    if(key === "dashboard") showView("dashboard");
+    else if(key === "audits") showView("audits");
+    else if(key === "alerts"){ showView("dashboard"); setTimeout(function(){ document.getElementById("alertsPanel").scrollIntoView({behavior:"smooth", block:"center"}); }, 60); }
+    else if(key === "contracts"){ showView("dashboard"); setTimeout(function(){ document.getElementById("contractsPanel").scrollIntoView({behavior:"smooth", block:"center"}); }, 60); }
+    else if(key === "reports"){ showView("audits"); showToast("Rode uma análise e use Copiar ou Baixar relatório no editor."); }
+    else showToast("Seção " + b.textContent.trim() + " — em breve nesta versão.");
+  });
+});
+document.getElementById("bellBtn").addEventListener("click", function(){
+  showView("dashboard");
+  setTimeout(function(){ document.getElementById("alertsPanel").scrollIntoView({behavior:"smooth", block:"center"}); }, 60);
+});
+document.getElementById("viewAllAlerts").addEventListener("click", function(){
+  showToast("Estes são os alertas recentes da carteira de exemplo.");
+});
+
+/* ===== Audit engine (14 rules) ===== */
 var SAMPLES = {
 vulnerable: {
   name: "Vault.sol",
@@ -49,7 +84,6 @@ function runRules(code){
   function add(sev, ruleId, title, desc, fix, hits){
     if(hits && hits.length){ findings.push({severity:sev, ruleId:ruleId, title:title, desc:desc, fix:fix, hits:hits}); }
   }
-  // Reentrancy: call{value or .call( and state write after within withdraw-like function — simplified: call present + balances/state decrement after a call line
   var callHits = findLines(code, /\.call\s*\{|\.call\s*\(/g);
   var reentrancyHits=[];
   var ls=linesOf(code);
@@ -68,16 +102,13 @@ function runRules(code){
   if(sdHits.length && !has(code,/onlyOwner/)) add("critical","selfdestruct","selfdestruct sem controle de acesso","Qualquer pessoa pode destruir o contrato e forçar o envio do saldo para outro endereço, travando o sistema e os fundos ligados a ele.","Remova o selfdestruct ou proteja a função com onlyOwner e, idealmente, um timelock.", sdHits);
   else if(sdHits.length) add("medium","selfdestruct","Uso de selfdestruct","Mesmo protegido, selfdestruct é irreversível e teve o comportamento alterado no Ethereum (EIP-6780). Avalie se ele é realmente necessário.","Prefira pausar o contrato e migrar os fundos em vez de destruí-lo.", sdHits);
 
-  // unchecked call
   var unchecked=[];
   ls.forEach(function(l,i){ if(/\.call\s*\{|\.call\s*\(/.test(l) && !/require\s*\(/.test(l)){
-    // check if next lines check the bool
     var window = ls.slice(i, i+3).join(" ");
     if(!/require\s*\(\s*(ok|success|sent)/.test(window) && !/if\s*\(\s*!(ok|success)/.test(window)) unchecked.push({line:i+1, text:l.trim()});
   }});
   add("medium","unchecked-call","Retorno de chamada externa não verificado","Se a chamada externa falhar e o retorno não for checado, o contrato continua como se o pagamento tivesse sido feito, gerando inconsistência de saldo.","Capture o bool de retorno e faça require(ok) logo após a chamada.", unchecked);
 
-  // overflow
   var pragmaMatch = code.match(/pragma solidity\s+[\^>=<]*\s*0\.(\d+)\./);
   var minor = pragmaMatch ? parseInt(pragmaMatch[1],10) : null;
   var verMatch = code.match(/pragma solidity\s+[\^>=<]*\s*(\d+)\.(\d+)\./);
@@ -86,7 +117,6 @@ function runRules(code){
     add("high","overflow","Aritmética sem proteção em Solidity < 0.8","Antes do Solidity 0.8, somas e subtrações estouravam silenciosamente (overflow/underflow), permitindo criar saldos do nada.","Migre para Solidity ^0.8.0 (checagem nativa) ou use a biblioteca SafeMath em todas as operações.", findLines(code,/pragma solidity/g));
   }
 
-  // sensitive functions without access control
   var sensHits=[];
   ls.forEach(function(l,i){
     var m = l.match(/function\s+(mint|kill|destroy|execute|setOwner|upgrade)\b[^\{]*public/);
@@ -106,7 +136,6 @@ function runRules(code){
   ls.forEach(function(l,i){ if(/for\s*\([^)]*\.length/.test(l)) loopHits.push({line:i+1,text:l.trim()}); });
   add("medium","dos-loop","Loop sobre coleção dinâmica","Iterar sobre um array que cresce com usuários pode ultrapassar o limite de gas do bloco e travar a função para sempre (negação de serviço).","Evite loops sobre dados dinâmicos; prefira o padrão pull-over-push e paginação.", loopHits);
 
-  // zero address: functions with address param and no zero check anywhere
   var addrFuncs=[];
   ls.forEach(function(l,i){ if(/function\s+\w+\s*\([^)]*address\s+\w+/.test(l)) addrFuncs.push({line:i+1,text:l.trim()}); });
   if(addrFuncs.length && !has(code,/address\(0\)/)) add("low","zero-address","Endereço zero não validado","Endereços recebidos por parâmetro não são checados contra address(0). Um erro de digitação pode queimar tokens ou travar a propriedade do contrato.","Adicione require(endereco != address(0)) no início das funções que recebem address.", addrFuncs.slice(0,3));
@@ -233,7 +262,7 @@ function analyze(){
     renderScore(); renderFindings(); renderChecks(findings);
     setTimeout(function(){ prog.classList.remove("on"); bar.style.width="0"; },350);
     btn.disabled=false; btn.textContent="▶ Analisar contrato";
-    document.querySelector(".section-head").scrollIntoView({behavior:"smooth", block:"start"});
+    document.getElementById("findingsHead").scrollIntoView({behavior:"smooth", block:"start"});
     showToast("Auditoria concluída — score "+lastReport.score+"/100 com "+findings.length+" achado(s).");
   }, 1250);
 }
@@ -284,7 +313,6 @@ $("copyBtn").addEventListener("click", function(){
   else showToast("Cópia automática não suportada neste navegador.");
 });
 
-// Init with vulnerable sample so the page opens ready to run
 $("code").value=SAMPLES.vulnerable.code;
 $("filename").value=SAMPLES.vulnerable.name;
 updateEditorMeta();
