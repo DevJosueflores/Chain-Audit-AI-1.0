@@ -4,6 +4,11 @@ Protect your smart contracts with advanced AI technology. We identify vulnerabil
 
 ## 👀 Prévia
 
+![Dashboard do Chain Audit AI](assets/preview-dashboard.jpg)
+
+Dashboard escuro, vermelho e preto: sidebar, 4 cards, gráfico de auditoria, alertas recentes e contratos recentes. O dashboard abre vazio, sem contratos demo — os números da imagem são o design de referência, e os resultados reais aparecem só depois de auditar um contrato de verdade.
+
+
 Abra `index.html` no navegador e clique em **Analisar contrato**. O contrato de exemplo já vem carregado no editor.
 
 ## 🚀 Como abrir
