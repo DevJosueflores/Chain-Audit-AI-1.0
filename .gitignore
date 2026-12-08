@@ -1,0 +1,14 @@
+# Dependencies and build output (Windows app)
+node_modules/
+dist/
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor junk
+.vscode/
+.idea/
+*.swp
+*~
