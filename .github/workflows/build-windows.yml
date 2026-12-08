@@ -5,7 +5,8 @@ on:
     paths:
       - 'desktop/windows-app/**'
       - 'index.html'
-      - 'mobile/**'
+      - 'css/**'
+      - 'js/**'
   workflow_dispatch:
 jobs:
   build:
@@ -15,6 +16,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Sync web app into windows-app/app
+        shell: pwsh
+        run: |
+          Copy-Item index.html desktop/windows-app/app/index.html -Force
+          New-Item -ItemType Directory -Force desktop/windows-app/app/css, desktop/windows-app/app/js | Out-Null
+          Copy-Item css/style.css desktop/windows-app/app/css/style.css -Force
+          Copy-Item js/app.js desktop/windows-app/app/js/app.js -Force
       - name: Build installer
         working-directory: desktop/windows-app
         run: |
