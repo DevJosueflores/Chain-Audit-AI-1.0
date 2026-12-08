@@ -74,7 +74,7 @@ function updateDashboard(){
   if(allFindings.length){
     var sevClass = {critical:"crit", high:"warn", medium:"info", low:"info", info:"ok"};
     alertsList.innerHTML = allFindings.slice(0,5).map(function(x){
-      return '<div class="alert"><div class="alert-icon '+(sevClass[x.f.severity]||"info")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></div><div><b>'+x.f.title+'</b><span>'+x.a.filename+' · linha '+x.f.hits[0].line+'</span></div><time>'+x.a.whenShort+'</time></div>';
+      return '<div class="alert"><div class="alert-icon '+(sevClass[x.f.severity]||"info")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></div><div><b>'+escapeHtml(x.f.title)+'</b><span>'+escapeHtml(x.a.filename)+' · linha '+x.f.hits[0].line+'</span></div><time>'+x.a.whenShort+'</time></div>';
     }).join("");
   } else { alertsList.innerHTML = ""; }
   /* Recent contracts: real audits only */
@@ -83,7 +83,7 @@ function updateDashboard(){
   if(audits.length){
     cList.innerHTML = audits.slice().reverse().map(function(a){
       var cls = a.score >= 85 ? "ok" : a.score >= 60 ? "warn" : "bad";
-      return '<div class="audit-item"><div class="ai-main"><b>'+a.filename.replace(/</g,"&lt;")+'</b><span>'+a.when+' · '+a.findings.length+' achado(s)</span></div><span class="score-pill '+cls+'">'+a.score+'/100</span><button class="btn btn-sm" type="button" data-goto="audits">Ver</button></div>';
+      return '<div class="audit-item"><div class="ai-main"><b>'+escapeHtml(a.filename)+'</b><span>'+a.when+' · '+a.findings.length+' achado(s)</span></div><span class="score-pill '+cls+'">'+a.score+'/100</span><button class="btn btn-sm" type="button" data-goto="audits">Ver</button></div>';
     }).join("");
     cList.querySelectorAll("[data-goto]").forEach(function(el){ el.addEventListener("click", function(){ showView(el.getAttribute("data-goto")); }); });
   } else { cList.innerHTML = ""; }
@@ -128,6 +128,14 @@ var lastReport = null;
 var currentFilter = "all";
 
 function $(id){ return document.getElementById(id); }
+function escapeHtml(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#39;");
+}
 function linesOf(code){ return code.split("\n"); }
 function findLines(code, regex){
   var out=[]; var ls=linesOf(code);
@@ -271,7 +279,7 @@ function renderFindings(){
   box.innerHTML=list.map(function(f){
     var hit=f.hits[0];
     var extra = f.hits.length>1 ? ' <span style="color:var(--muted)">+ '+(f.hits.length-1)+' ocorrência(s)</span>' : '';
-    return '<article class="finding"><div class="finding-top"><div><h3>'+f.title+'</h3><div class="loc">'+$("filename").value+' · linha '+hit.line+extra+'</div></div><span class="sev-tag '+f.severity+'">'+sevName[f.severity]+'</span></div><p>'+f.desc+'</p><code class="snip">'+hit.text.replace(/</g,"&lt;")+'</code><div class="fix"><strong>Como corrigir — </strong>'+f.fix+'</div></article>';
+    return '<article class="finding"><div class="finding-top"><div><h3>'+escapeHtml(f.title)+'</h3><div class="loc">'+escapeHtml($("filename").value)+' · linha '+hit.line+extra+'</div></div><span class="sev-tag '+f.severity+'">'+sevName[f.severity]+'</span></div><p>'+escapeHtml(f.desc)+'</p><code class="snip">'+escapeHtml(hit.text)+'</code><div class="fix"><strong>Como corrigir — </strong>'+escapeHtml(f.fix)+'</div></article>';
   }).join("");
 }
 
@@ -536,15 +544,19 @@ function pollWalletOnce(){
         return false;
       }
       var fresh=sigs.filter(function(s){ return !monitorBaseline[s]; });
-      fresh.forEach(function(s){ monitorBaseline[s]=true; });
       var candidates=fresh.filter(function(s){ return creditsState.usedSigs.indexOf(s)<0; });
-      if(!candidates.length){
-        if(!$("monitorBox").classList.contains("is-success")) monitorSetUI("monitoring","Monitorando sua carteira, aguardando pagamento...","");
+      if(candidates.length && !solPriceUSD){
+        /* Do NOT advance the baseline here: if the SOL price failed to load,
+           marking the new signatures as seen would swallow the payment
+           forever. Leave them unmarked so the next cycle retries. */
+        monitorSetUI("error","Monitorando sua carteira, aguardando pagamento...","A verificação automática encontrou transação(ões) nova(s), mas o preço atual do SOL não está carregado, então não foi possível confirmar o valor de US$ 100. A detecção tenta de novo no próximo ciclo — ou toque em “Atualizar preço do SOL”, ou use a verificação manual com a assinatura.");
         monitorChecking=false;
         return false;
       }
-      if(!solPriceUSD){
-        monitorSetUI("error","Monitorando sua carteira, aguardando pagamento...","A verificação automática encontrou transação(ões) nova(s), mas o preço atual do SOL não está carregado, então não foi possível confirmar o valor de US$ 100. Toque em “Atualizar preço do SOL” ou use a verificação manual com a assinatura.");
+      /* Price is available (or nothing new to confirm): safe to advance the baseline. */
+      fresh.forEach(function(s){ monitorBaseline[s]=true; });
+      if(!candidates.length){
+        if(!$("monitorBox").classList.contains("is-success")) monitorSetUI("monitoring","Monitorando sua carteira, aguardando pagamento...","");
         monitorChecking=false;
         return false;
       }

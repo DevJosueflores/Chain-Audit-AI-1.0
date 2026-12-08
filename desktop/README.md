@@ -17,6 +17,6 @@ bash desktop/install-linux.sh
 
 Depois abra o **Chain Audit AI** pelo menu de aplicativos.
 
-## iPhone e Android — versão mobile
+## iPhone e Android — celular
 
-É a mesma versão web, em `mobile/`: no iPhone, abra no Safari e toque em Compartilhar → Adicionar à Tela de Início; no Android, abra no Chrome e toque no menu → Adicionar à tela inicial.
+É a mesma versão web da raiz do repositório (o app é responsivo, não há código mobile separado): no iPhone, abra https://DevJosueflores.github.io/Chain-Audit-AI-1.0/ no Safari e toque em Compartilhar → Adicionar à Tela de Início; no Android, abra no Chrome e toque no menu → Adicionar à tela inicial. Detalhes em `mobile/README.md`.

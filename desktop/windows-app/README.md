@@ -18,3 +18,5 @@ npm run dist
 ```
 
 O instalador sai em `desktop\windows-app\dist\`.
+
+> **Nota:** os arquivos em `app\` (`index.html`, `css\style.css`, `js\app.js`) são cópias sincronizadas dos arquivos da raiz do repositório — a fonte única do app. O workflow **Build Windows installer** refaz essa sincronização automaticamente a cada build. Se for compilar localmente depois de mexer nos arquivos da raiz, copie os três arquivos atualizados para `app\` (mantendo as subpastas `css\` e `js\`) antes de rodar `npm run dist`.
