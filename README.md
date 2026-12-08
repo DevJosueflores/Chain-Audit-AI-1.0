@@ -1,6 +1,6 @@
 # Chain Audit AI
 
-Protect your smart contracts with advanced AI technology. We identify vulnerabilities before they become problems.
+Auditoria estática de contratos Solidity direto no navegador: 16 verificações de segurança, score de 0 a 100 e relatório — sem servidor e sem enviar o seu código para ninguém.
 
 ## 👀 Prévia
 
@@ -24,34 +24,40 @@ Não precisa de servidor nem de instalação.
 
 ## 🧪 O que a auditoria verifica
 
-14 regras reais de segurança EVM, com score de 0 a 100, achados por severidade, linha exata, trecho do código e como corrigir:
+16 regras reais de segurança EVM, com score de 0 a 100, achados por severidade, linha exata, trecho do código e como corrigir:
 
 - Reentrância
 - `tx.origin`, `delegatecall` e `selfdestruct`
 - Controle de acesso em funções sensíveis
 - Oráculo manipulável e aleatoriedade por `block.timestamp`
-- Mint sem limite e proxy sem proteção
+- Mint sem limite de supply
 - E outras
 
-Você pode colar seu próprio contrato Solidity, enviar um arquivo `.sol` ou usar um dos 3 exemplos prontos. O relatório pode ser copiado ou baixado.
+Você pode colar seu próprio contrato Solidity, enviar um arquivo `.sol` ou usar um dos 3 exemplos prontos. O relatório pode ser copiado, baixado em texto ou gerado em PDF.
 
 ## 📁 Estrutura
 
 ```
 .
-├── index.html          # Página que abre no navegador
+├── index.html              # O app (página única, responsiva)
 ├── css/
-│   └── style.css       # Todos os estilos
+│   └── style.css           # Todos os estilos
 ├── js/
-│   └── app.js          # Motor de auditoria e interface
-├── mobile/             # Versão mobile (mesma página, adaptada para celular)
-│   ├── index.html
-│   ├── css/style.css
-│   └── js/app.js
-├── desktop/            # Versões para instalar no computador
+│   └── app.js              # Motor de auditoria (16 regras) e interface
+├── assets/
+│   └── preview-dashboard.jpg
+├── mobile/
+│   └── README.md           # Sem código separado: o app da raiz é responsivo
+├── desktop/
 │   ├── README.md
-│   ├── install-linux.sh
-│   └── windows-app/    # App Electron — instalador .exe para Windows
+│   ├── install-linux.sh    # Instalador Linux (terminal)
+│   ├── chain-audit-ai.desktop
+│   └── windows-app/        # App Electron — instalador .exe para Windows
+│       ├── main.js
+│       ├── package.json
+│       └── app/            # Cópias sincronizadas do app da raiz (o CI atualiza a cada build)
+├── .github/workflows/      # Build do instalador Windows
+├── LICENSE
 └── README.md
 ```
 
@@ -100,21 +106,24 @@ Use as 3 amostras de contrato no editor para ver a auditoria funcionando e obser
 
 - **Windows:** programa com instalador .exe — veja `desktop/README.md` e `desktop/windows-app/README.md`. Baixe o artefato **ChainAuditAI-Windows-Setup** na aba Actions, execução **Build Windows installer**.
 - **Linux:** instale pelo terminal com `bash desktop/install-linux.sh` — veja `desktop/README.md`.
-- **Celular:** versão mobile em `mobile/` — iPhone no Safari, Android no Chrome, adicione à tela inicial.
+- **Celular:** o app da raiz é responsivo — abra o site no navegador do celular e adicione à tela inicial. Veja `mobile/README.md`.
 
-## 📚 Modos de auditoria
+## 📚 Modos de auditoria — o que este app faz (e o que ele não faz)
 
-- **Automated (AI Scan):** detecta padrões e vulnerabilidades conhecidas rapidamente — Slither, Mythril e regras de IA.
-- **Assisted (AI + Review):** problemas que dependem de contexto de negócio e fluxo.
-- **Full Audit (Deep Audit):** fluxos complexos, interações cross-contract e PoCs.
+Este app executa **um** modo, inteiro no seu navegador:
 
-Os exemplos completos de cada modo estão neste README, em Solidity, com a versão vulnerável e a corrigida.
+- **Automated (neste app):** as 16 verificações por padrões descritas acima, com score e relatório. É uma primeira triagem, rápida e honesta — não é "IA" e não substitui revisão humana.
+
+Os dois modos abaixo **não são funções deste app**. Eles são as etapas que uma auditoria profissional completa teria, descritos aqui como referência — os exemplos em Solidity mais abaixo ilustram o tipo de problema que cada etapa procura:
+
+- **Assisted (revisão humana + contexto):** problemas que dependem de contexto de negócio e fluxo, analisados por um auditor humano.
+- **Full Audit (auditoria profunda):** fluxos complexos, interações cross-contract, fuzzing e provas de conceito (PoCs) — trabalho de uma equipe de auditoria, não de uma página web.
 
 ---
 
 ## Exemplos completos (conteúdo original do projeto)
 
-## ⚡ Automated Audit (AI Scan)
+## ⚡ Automated Audit (neste app)
 Objetivo: detectar padrões e vulnerabilidades conhecidas rapidamente.
 
 Exemplo 1 — Reentrância (padrão clássico)
@@ -164,7 +173,7 @@ contract VaultFixed {
     }
 }
 ```
-Como o Automated detecta: padrões como "call antes de atualizar mapping/estado" são reconhecidos por scanners estáticos (p.ex. Slither) e por regras de IA treinada em anti-patterns de reentrância.
+Como o app detecta: o motor do Chain Audit AI procura esse padrão direto no código (chamada externa feita antes da atualização do saldo). Ferramentas externas como o Slither detectam a mesma classe de problema em pipelines profissionais.
 
 Exemplo 2 — Uso inseguro de `transfer`/`call` sem verificação de return (simplificado)
 ```solidity
@@ -176,7 +185,7 @@ Correção: sempre verificar retorno e tratar erros; prefer pattern Checks-Effec
 
 ---
 
-## 🧠 Assisted Audit (AI + Review)
+## 🧠 Assisted Audit (revisão humana — fora deste app)
 Objetivo: identificar problemas que dependem de contexto de negócio e fluxo — exige análise humana/IA contextual.
 
 Exemplo 1 — Falta de controle de acesso em função econômica
@@ -214,7 +223,7 @@ contract FeeManagerFixed is Ownable {
     }
 }
 ```
-Como o Assisted analisa: AI aponta que `setFee` é uma função sensível; auditor humano verifica onde `fee` influencia economia do protocolo (taxas, swaps, rewards) e classifica como risco alto se sem controle.
+Como o Assisted analisa: a análise automática aponta que `setFee` é uma função sensível; o auditor humano verifica onde `fee` influencia a economia do protocolo (taxas, swaps, rewards) e classifica como risco alto se sem controle.
 
 Exemplo 2 — Oracle manipulado por setter público (impacto econômico / flash loans)
 ```solidity
@@ -246,7 +255,7 @@ Como o Assisted analisa: além de sinalizar que há um setter público, o audito
 
 ---
 
-## 🛡️ Full Audit (Deep Audit)
+## 🛡️ Full Audit (Deep Audit — fora deste app)
 Objetivo: investigar fluxos complexos, interações cross-contract, vetores compostos e encontrar PoCs.
 
 Exemplo 1 — Mint ilimitado + modelo econômico (exploração sistêmica)
@@ -330,17 +339,17 @@ Exemplo 3 — Ataque composto: oracle manipulável + empréstimo (case de PoC)
 
 ---
 
-## Ferramentas e técnicas por modo (resumo)
-- Automated: Slither, Mythril, pattern-matching de IA, checks de estilo/linters, testes unitários básicos.
-- Assisted: resultados automáticos + revisão humana, análise de fluxos, impact mapping, revisão de testes e invariantes.
-- Full: fuzzing (Echidna), simbólico e formal quando possível, fuzz+CI, simulações de ataques em testnet/fork (ganache/hardhat fork), PoC scripts, revisão de governance e controles operacionais.
+## Ferramentas e técnicas por etapa (resumo)
+- Automated (neste app): as 16 verificações por padrões, em JavaScript, no navegador. Em pipelines profissionais externos, esta etapa costuma somar Slither, Mythril, linters e testes unitários.
+- Assisted (fora deste app): resultados automáticos + revisão humana, análise de fluxos, impact mapping, revisão de testes e invariantes.
+- Full (fora deste app): fuzzing (Echidna), análise simbólica e formal quando possível, simulações de ataques em testnet/fork, scripts de PoC, revisão de governança e controles operacionais.
 
 ---
 
 ## Como usar estes exemplos
 - Cada snippet pode ser convertido em contrato `contracts/*.sol` e acompanhado de testes em `test/*.js` (Hardhat).
-- Automated: execute Slither + testes unitários para obter a primeira triagem.
-- Assisted: leia os resultados automáticos, e faça uma revisão contextual das funções sensíveis.
-- Full: crie um ambiente de simulação (fork da mainnet), escreva PoC scripts que replicam o vetor de ataque e gere relatório técnico com passos reprodutíveis.
+- Automated: cole o snippet no editor deste app e veja as verificações em ação; num projeto real, some Slither e testes unitários para a primeira triagem.
+- Assisted: leia os resultados automáticos e faça (ou contrate) uma revisão contextual das funções sensíveis.
+- Full: crie um ambiente de simulação (fork da mainnet), escreva scripts de PoC que replicam o vetor de ataque e gere um relatório técnico com passos reprodutíveis.
 
 ---
