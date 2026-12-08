@@ -38,8 +38,19 @@ document.getElementById("viewAllAlerts").addEventListener("click", function(){
 
 /* ===== Real session dashboard (starts empty, fills only from real audits) ===== */
 window.__sessionAudits = [];
+var dashRangeDays = 30;
+function visibleAudits(){
+  var all = window.__sessionAudits;
+  if(!dashRangeDays) return all.slice();
+  var cutoff = Date.now() - dashRangeDays*24*60*60*1000;
+  return all.filter(function(a){
+    /* Audits saved before timestamps existed count as current. */
+    var ts = typeof a.ts === "number" ? a.ts : Date.now();
+    return ts >= cutoff;
+  });
+}
 function updateDashboard(){
-  var audits = window.__sessionAudits;
+  var audits = visibleAudits();
   var totalRisks = audits.reduce(function(s,a){ return s + a.findings.length; }, 0);
   var last = audits.length ? audits[audits.length-1] : null;
   document.getElementById("dashTotal").textContent = audits.length;
@@ -88,6 +99,11 @@ function updateDashboard(){
     cList.querySelectorAll("[data-goto]").forEach(function(el){ el.addEventListener("click", function(){ showView(el.getAttribute("data-goto")); }); });
   } else { cList.innerHTML = ""; }
 }
+
+$("dateFilter").addEventListener("change", function(){
+  dashRangeDays = parseInt(this.value, 10) || 0;
+  updateDashboard();
+});
 
 /* ===== Audit engine (16 rules) ===== */
 var SAMPLES = {
@@ -708,7 +724,7 @@ function analyze(){
     saveCredits();
     updateCreditsUI();
     var now=new Date();
-    window.__sessionAudits.push({filename:$("filename").value||"Contrato.sol", score:lastReport.score, findings:findings, when:now.toLocaleString("pt-BR"), whenShort:now.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})});
+    window.__sessionAudits.push({filename:$("filename").value||"Contrato.sol", score:lastReport.score, findings:findings, ts:now.getTime(), when:now.toLocaleString("pt-BR"), whenShort:now.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})});
     saveHistory();
     if(typeof updateDashboard==="function") updateDashboard();
     renderScore(); renderFindings(); renderChecks(findings);
