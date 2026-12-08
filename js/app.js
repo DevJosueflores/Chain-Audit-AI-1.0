@@ -544,15 +544,19 @@ function pollWalletOnce(){
         return false;
       }
       var fresh=sigs.filter(function(s){ return !monitorBaseline[s]; });
-      fresh.forEach(function(s){ monitorBaseline[s]=true; });
       var candidates=fresh.filter(function(s){ return creditsState.usedSigs.indexOf(s)<0; });
-      if(!candidates.length){
-        if(!$("monitorBox").classList.contains("is-success")) monitorSetUI("monitoring","Monitorando sua carteira, aguardando pagamento...","");
+      if(candidates.length && !solPriceUSD){
+        /* Do NOT advance the baseline here: if the SOL price failed to load,
+           marking the new signatures as seen would swallow the payment
+           forever. Leave them unmarked so the next cycle retries. */
+        monitorSetUI("error","Monitorando sua carteira, aguardando pagamento...","A verificação automática encontrou transação(ões) nova(s), mas o preço atual do SOL não está carregado, então não foi possível confirmar o valor de US$ 100. A detecção tenta de novo no próximo ciclo — ou toque em “Atualizar preço do SOL”, ou use a verificação manual com a assinatura.");
         monitorChecking=false;
         return false;
       }
-      if(!solPriceUSD){
-        monitorSetUI("error","Monitorando sua carteira, aguardando pagamento...","A verificação automática encontrou transação(ões) nova(s), mas o preço atual do SOL não está carregado, então não foi possível confirmar o valor de US$ 100. Toque em “Atualizar preço do SOL” ou use a verificação manual com a assinatura.");
+      /* Price is available (or nothing new to confirm): safe to advance the baseline. */
+      fresh.forEach(function(s){ monitorBaseline[s]=true; });
+      if(!candidates.length){
+        if(!$("monitorBox").classList.contains("is-success")) monitorSetUI("monitoring","Monitorando sua carteira, aguardando pagamento...","");
         monitorChecking=false;
         return false;
       }
