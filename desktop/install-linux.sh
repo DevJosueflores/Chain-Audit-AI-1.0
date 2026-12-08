@@ -3,11 +3,11 @@
 set -e
 REPO="DevJosueflores/Chain-Audit-AI-1.0"
 DEST="$HOME/.local/share/chain-audit-ai"
-mkdir -p "$DEST"
+mkdir -p "$DEST/css" "$DEST/js"
 echo "Baixando Chain Audit AI..."
 curl -fsSL "https://raw.githubusercontent.com/$REPO/main/index.html" -o "$DEST/index.html"
-curl -fsSL "https://raw.githubusercontent.com/$REPO/main/css/style.css" -o "$DEST/style.css"
-curl -fsSL "https://raw.githubusercontent.com/$REPO/main/js/app.js" -o "$DEST/app.js"
+curl -fsSL "https://raw.githubusercontent.com/$REPO/main/css/style.css" -o "$DEST/css/style.css"
+curl -fsSL "https://raw.githubusercontent.com/$REPO/main/js/app.js" -o "$DEST/js/app.js"
 mkdir -p "$HOME/.local/share/applications"
 cat > "$HOME/.local/share/applications/chain-audit-ai.desktop" << DESKTOP
 [Desktop Entry]

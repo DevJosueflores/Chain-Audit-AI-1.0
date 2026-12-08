@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=Chain Audit AI
 Comment=Auditoria de contratos Solidity
-Exec=xdg-open %h/.local/share/chain-audit-ai/index.html
+Exec=sh -c "xdg-open $HOME/.local/share/chain-audit-ai/index.html"
 Terminal=false
 Type=Application
 Categories=Development;
